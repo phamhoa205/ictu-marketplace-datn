@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Build & compilation outputs
+dist/
+build/
+bundle/
+artifacts/
+cache/
+types/
+coverage/
+.gas-snapshot
+snapshots/
+
+# Mobile / Expo & Signing Artifacts
+.expo/
+.expo-shared/
+*.apk
+*.aab
+*.ipa
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+
+# Local SQLite databases
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Logs & OS junk
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Local deployment outputs
+deployed-contracts.json

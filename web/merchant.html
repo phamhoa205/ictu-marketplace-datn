@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quầy Tiện ích (Merchant) | ICTU Marketplace</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+</head>
+<body class="admin-body">
+    <div class="admin-layout">
+        <!-- LEFT SIDEBAR -->
+        <aside id="adminSidebar" class="admin-sidebar">
+            <div class="sidebar-brand-box">
+                <img src="./ictu-logo.png" alt="Logo ICTU" class="sidebar-logo">
+                <div class="sidebar-brand-text">
+                    <span class="sidebar-brand-title">ICTU MARKET</span>
+                    <span class="sidebar-brand-subtitle">Cổng Quầy Dịch Vụ</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-menu">
+                <div class="sidebar-group-title">Quầy tiện ích (Merchant)</div>
+
+                <button class="sidebar-nav-item active" data-tab="utilities" onclick="switchMerchantTab('utilities')">
+                    <span>📦 Quản lý Tiện ích & Tồn kho</span>
+                </button>
+                <button class="sidebar-nav-item" data-tab="scanner" onclick="switchMerchantTab('scanner')">
+                    <span>📷 Quét / Đối soát Voucher QR</span>
+                </button>
+                <button class="sidebar-nav-item" data-tab="history" onclick="switchMerchantTab('history')">
+                    <span>🧾 Lịch sử Đối soát trong ngày</span>
+                </button>
+
+                <div id="adminQuickLinks" style="display:none;">
+                    <div class="sidebar-group-title">Chuyển cổng nhanh</div>
+                    <a href="index.html" class="sidebar-nav-item" style="text-decoration:none;">🛡️ Cổng Admin</a>
+                    <a href="organizer.html" class="sidebar-nav-item" style="text-decoration:none;">🎟️ Cổng Sự kiện</a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button type="button" onclick="promptConfigApiUrl()" class="sidebar-server-btn">
+                    <span>⚙️ Máy chủ: <code id="displayApiBase" style="color: #93c5fd;"></code></span>
+                </button>
+            </div>
+        </aside>
+
+        <div id="sidebarOverlay" class="sidebar-overlay" onclick="closeMobileSidebar()"></div>
+
+        <!-- MAIN WORKSPACE -->
+        <div class="admin-main">
+            <header class="admin-topbar">
+                <div class="topbar-left">
+                    <button class="mobile-toggle-btn" onclick="toggleMobileSidebar()" aria-label="Mở Menu">☰</button>
+                    <h1 class="topbar-title" id="merchantSectionTitle">Quản lý Tiện ích & Tồn kho</h1>
+                </div>
+                <div class="topbar-right">
+                    <div class="topbar-user-wrap">
+                        <div class="user-avatar-circle" id="merchantAvatar" style="background: #0F2A4A;">M</div>
+                        <div class="user-text-info">
+                            <span class="user-display-name" id="merchantHeaderName">Quầy dịch vụ</span>
+                            <span class="user-display-role" id="merchantHeaderRole">MERCHANT</span>
+                        </div>
+                    </div>
+                    <button class="btn-topbar-logout" onclick="logout()">Đăng xuất</button>
+                </div>
+            </header>
+
+            <main class="admin-content">
+                <!-- TAB 1: UTILITIES CRUD -->
+                <section id="tab-utilities" class="tab-content active">
+                    <div class="card">
+                        <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+                            <div>
+                                <h2 class="card-title">Danh sách Tiện ích Nội bộ ICTU</h2>
+                                <p class="card-subtitle">Quản lý giá đổi token, số lượng tồn kho và trạng thái phát hành voucher.</p>
+                            </div>
+                            <button class="btn btn-primary" onclick="openUtilityModal()">+ Thêm Tiện ích</button>
+                        </div>
+
+                        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+                            <input type="text" id="utilSearchInput" class="form-control" style="max-width:280px;" placeholder="Tìm tên tiện ích..." oninput="loadUtilities()">
+                            <select id="utilStatusFilter" class="form-control" style="max-width:180px;" onchange="loadUtilities()">
+                                <option value="">Tất cả trạng thái</option>
+                                <option value="ACTIVE">Đang mở (ACTIVE)</option>
+                                <option value="INACTIVE">Tạm ngưng (INACTIVE)</option>
+                            </select>
+                            <button class="btn btn-secondary" onclick="loadUtilities()">Làm mới</button>
+                        </div>
+
+                        <div class="table-wrapper">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Tên tiện ích</th>
+                                        <th>Danh mục</th>
+                                        <th>Giá (ICTU)</th>
+                                        <th>Tồn kho</th>
+                                        <th>Trạng thái</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="utilitiesTableBody">
+                                    <tr><td colspan="7" style="text-align:center;padding:2rem;">Đang tải dữ liệu...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 2: QR VOUCHER VERIFICATION -->
+                <section id="tab-scanner" class="tab-content" style="display:none;">
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;">
+                        <div class="card">
+                            <div class="card-header">
+                                <h2 class="card-title">Quét mã QR bằng Camera</h2>
+                                <p class="card-subtitle">Sử dụng camera để đối soát voucher sinh viên trực tiếp tại quầy.</p>
+                            </div>
+                            <div id="qrReaderBox" style="width:100%;min-height:240px;background:#f1f5f9;border-radius:10px;overflow:hidden;margin-bottom:12px;"></div>
+                            <div style="display:flex;gap:10px;">
+                                <button id="btnStartCam" class="btn btn-primary" onclick="startQrScanner()">Bật Camera</button>
+                                <button id="btnStopCam" class="btn btn-secondary" onclick="stopQrScanner()" disabled>Tắt Camera</button>
+                            </div>
+                            <p id="camStatusText" style="margin-top:10px;font-size:0.85rem;color:var(--text-muted);"></p>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h2 class="card-title">Dán chuỗi JSON QR thủ công (Test nhanh)</h2>
+                                <p class="card-subtitle">Dán payload JSON từ voucher sinh viên nếu thiết bị không có camera.</p>
+                            </div>
+                            <textarea id="manualQrInput" class="form-control mono" rows="6" placeholder='{"type":"VOUCHER_REDEEM","refId":"1","nonce":"...","exp":...,"sig":"..."}'></textarea>
+                            <div style="margin-top:12px;display:flex;gap:10px;">
+                                <button class="btn btn-primary" onclick="verifyManualQr()">Xác nhận Đối soát</button>
+                                <button class="btn btn-secondary" onclick="clearVerifyResult()">Xóa</button>
+                            </div>
+
+                            <div id="verifyResultBox" style="display:none;margin-top:16px;padding:14px;border-radius:10px;border:1px solid #cbd5e1;"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 3: REDEMPTION HISTORY -->
+                <section id="tab-history" class="tab-content" style="display:none;">
+                    <div class="card">
+                        <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+                            <div>
+                                <h2 class="card-title">Lịch sử Đối soát Voucher</h2>
+                                <p class="card-subtitle">Theo dõi các lượt đổi và sử dụng voucher theo ngày.</p>
+                            </div>
+                            <div style="display:flex;gap:8px;align-items:center;">
+                                <input type="date" id="historyDateInput" class="form-control" onchange="loadRedemptionHistory()">
+                                <select id="historyStatusFilter" class="form-control" onchange="loadRedemptionHistory()">
+                                    <option value="">Tất cả</option>
+                                    <option value="USED">Đã sử dụng (USED)</option>
+                                    <option value="ISSUED">Chưa dùng (ISSUED)</option>
+                                </select>
+                                <button class="btn btn-secondary" onclick="loadRedemptionHistory()">Tải lại</button>
+                            </div>
+                        </div>
+
+                        <div class="table-wrapper">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Tiện ích</th>
+                                        <th>Mã SV</th>
+                                        <th>Token</th>
+                                        <th>Trạng thái</th>
+                                        <th>Thời điểm đổi</th>
+                                        <th>Thời điểm quét</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="redemptionHistoryBody">
+                                    <tr><td colspan="7" style="text-align:center;padding:2rem;">Đang tải...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD / EDIT UTILITY -->
+    <div id="utilityModal" class="modal-overlay">
+        <div class="modal-card" style="max-width:520px;">
+            <div class="modal-header">
+                <h3 id="utilityModalTitle" style="font-size:1.15rem;font-weight:700;">Thêm Tiện ích Mới</h3>
+                <button class="btn-icon" onclick="closeUtilityModal()">✕</button>
+            </div>
+            <form onsubmit="handleUtilitySubmit(event)">
+                <input type="hidden" id="utilEditId">
+                <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+                    <div class="form-group">
+                        <label for="utilTitle">Tên tiện ích *</label>
+                        <input type="text" id="utilTitle" class="form-control" required placeholder="VD: Vé gửi xe máy 1 lượt">
+                    </div>
+                    <div class="form-group">
+                        <label for="utilCategory">Danh mục *</label>
+                        <select id="utilCategory" class="form-control" required>
+                            <option value="Gửi xe">Gửi xe</option>
+                            <option value="In ấn / Photo">In ấn / Photo</option>
+                            <option value="Căng-tin ICTU">Căng-tin ICTU</option>
+                            <option value="Phòng tự học / Lab">Phòng tự học / Lab</option>
+                            <option value="Quà sự kiện">Quà sự kiện</option>
+                        </select>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                        <div class="form-group">
+                            <label for="utilPrice">Giá đổi (ICTU) *</label>
+                            <input type="number" id="utilPrice" class="form-control" required min="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="utilStock">Số lượng tồn kho *</label>
+                            <input type="number" id="utilStock" class="form-control" required min="0">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="utilDescription">Mô tả chi tiết</label>
+                        <textarea id="utilDescription" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="utilImageUrl">URL Hình ảnh (tùy chọn)</label>
+                        <input type="url" id="utilImageUrl" class="form-control" placeholder="https://...">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeUtilityModal()">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Lưu tiện ích</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="auth.js"></script>
+    <script src="merchant.js"></script>
+</body>
+</html>

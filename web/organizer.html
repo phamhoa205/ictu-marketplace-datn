@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sự kiện & QR Điểm danh | ICTU Marketplace</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+</head>
+<body class="admin-body">
+    <div class="admin-layout">
+        <!-- LEFT SIDEBAR -->
+        <aside id="adminSidebar" class="admin-sidebar">
+            <div class="sidebar-brand-box">
+                <img src="./ictu-logo.png" alt="Logo ICTU" class="sidebar-logo">
+                <div class="sidebar-brand-text">
+                    <span class="sidebar-brand-title">ICTU EVENTS</span>
+                    <span class="sidebar-brand-subtitle">Ban Tổ Chức Sự Kiện</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-menu">
+                <div class="sidebar-group-title">Quản lý Sự kiện (Organizer)</div>
+
+                <button class="sidebar-nav-item active" data-tab="events" onclick="switchOrganizerTab('events')">
+                    <span>📅 Danh sách Sự kiện</span>
+                </button>
+                <button class="sidebar-nav-item" data-tab="projector" onclick="switchOrganizerTab('projector')">
+                    <span>📺 Chiếu QR Điểm danh động</span>
+                </button>
+                <button class="sidebar-nav-item" data-tab="checkins" onclick="switchOrganizerTab('checkins')">
+                    <span>📋 Điểm danh trực tiếp</span>
+                </button>
+
+                <div id="adminQuickLinks" style="display:none;">
+                    <div class="sidebar-group-title">Chuyển cổng nhanh</div>
+                    <a href="index.html" class="sidebar-nav-item" style="text-decoration:none;">🛡️ Cổng Admin</a>
+                    <a href="merchant.html" class="sidebar-nav-item" style="text-decoration:none;">🏪 Cổng Quầy Dịch Vụ</a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button type="button" onclick="promptConfigApiUrl()" class="sidebar-server-btn">
+                    <span>⚙️ Máy chủ: <code id="displayApiBase" style="color: #93c5fd;"></code></span>
+                </button>
+            </div>
+        </aside>
+
+        <div id="sidebarOverlay" class="sidebar-overlay" onclick="closeMobileSidebar()"></div>
+
+        <!-- MAIN WORKSPACE -->
+        <div class="admin-main">
+            <header class="admin-topbar">
+                <div class="topbar-left">
+                    <button class="mobile-toggle-btn" onclick="toggleMobileSidebar()" aria-label="Mở Menu">☰</button>
+                    <h1 class="topbar-title" id="organizerSectionTitle">Danh sách Sự kiện ICTU</h1>
+                </div>
+                <div class="topbar-right">
+                    <div class="topbar-user-wrap">
+                        <div class="user-avatar-circle" id="organizerAvatar" style="background: #0F2A4A;">O</div>
+                        <div class="user-text-info">
+                            <span class="user-display-name" id="organizerHeaderName">Ban Tổ Chức</span>
+                            <span class="user-display-role" id="organizerHeaderRole">ORGANIZER</span>
+                        </div>
+                    </div>
+                    <button class="btn-topbar-logout" onclick="logout()">Đăng xuất</button>
+                </div>
+            </header>
+
+            <main class="admin-content">
+                <!-- TAB 1: EVENTS CRUD -->
+                <section id="tab-events" class="tab-content active">
+                    <div class="card">
+                        <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+                            <div>
+                                <h2 class="card-title">Quản lý Sự kiện Điểm danh Nhận Thưởng</h2>
+                                <p class="card-subtitle">Mỗi sự kiện tự sinh khóa HMAC riêng trên server (không hiển thị cho sinh viên).</p>
+                            </div>
+                            <button class="btn btn-primary" onclick="openEventModal()">+ Tạo Sự kiện</button>
+                        </div>
+
+                        <div class="table-wrapper">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Tên sự kiện</th>
+                                        <th>Đơn vị tổ chức</th>
+                                        <th>Mức thưởng</th>
+                                        <th>Khung giờ</th>
+                                        <th>Trạng thái</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="eventsTableBody">
+                                    <tr><td colspan="7" style="text-align:center;padding:2rem;">Đang tải...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 2: DYNAMIC QR PROJECTOR -->
+                <section id="tab-projector" class="tab-content" style="display:none;">
+                    <div id="projectorCard" class="card" style="text-align:center;padding:28px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;text-align:left;">
+                            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                                <label for="projectorEventSelect" style="font-weight:600;">Chọn sự kiện:</label>
+                                <select id="projectorEventSelect" class="form-control" style="min-width:280px;" onchange="startProjectorForSelected()"></select>
+                            </div>
+                            <div style="display:flex;gap:8px;">
+                                <button class="btn btn-secondary" onclick="copyCurrentEventQr()">Sao chép JSON QR</button>
+                                <button class="btn btn-primary" onclick="toggleProjectorFullscreen()">⛶ Toàn màn hình</button>
+                            </div>
+                        </div>
+
+                        <div id="projectorRewardBadge" style="display:inline-block;background:#0F2A4A;color:#fff;padding:8px 20px;border-radius:999px;font-size:1.15rem;font-weight:700;margin-bottom:12px;">
+                            +0 ICTU
+                        </div>
+                        <h2 id="projectorEventTitle" style="margin:0 0 16px;color:#0F2A4A;">Chọn sự kiện để phát mã QR động</h2>
+
+                        <div id="dynamicQrCanvas" style="display:inline-flex;justify-content:center;align-items:center;padding:18px;background:#fff;border:2px solid #0F2A4A;border-radius:16px;min-width:296px;min-height:296px;"></div>
+
+                        <div style="max-width:360px;margin:18px auto 0;">
+                            <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:6px;">
+                                <span>Làm mới mã tự động mỗi 18 giây</span>
+                                <strong id="qrCountdownLabel">18s</strong>
+                            </div>
+                            <div style="width:100%;height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden;">
+                                <div id="qrCountdownBar" style="width:100%;height:100%;background:#0F2A4A;transition:width 0.9s linear;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 3: LIVE CHECKINS -->
+                <section id="tab-checkins" class="tab-content" style="display:none;">
+                    <div class="card">
+                        <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+                            <div>
+                                <h2 class="card-title">Danh sách Điểm danh Trực tiếp</h2>
+                                <p class="card-subtitle">Tự động cập nhật mỗi 8 giây khi đang mở tab này.</p>
+                            </div>
+                            <div style="display:flex;gap:8px;align-items:center;">
+                                <select id="checkinEventSelect" class="form-control" style="min-width:260px;" onchange="loadEventCheckins()"></select>
+                                <button class="btn btn-secondary" onclick="loadEventCheckins()">Làm mới</button>
+                            </div>
+                        </div>
+
+                        <div class="table-wrapper">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Mã SV</th>
+                                        <th>Họ tên</th>
+                                        <th>Thời điểm quét</th>
+                                        <th>Trạng thái chuỗi</th>
+                                        <th>TxHash</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="checkinsTableBody">
+                                    <tr><td colspan="6" style="text-align:center;padding:2rem;">Chọn sự kiện để xem danh sách điểm danh.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL: CREATE / EDIT EVENT -->
+    <div id="eventModal" class="modal-overlay">
+        <div class="modal-card" style="max-width:520px;">
+            <div class="modal-header">
+                <h3 id="eventModalTitle" style="font-size:1.15rem;font-weight:700;">Tạo Sự kiện Mới</h3>
+                <button class="btn-icon" onclick="closeEventModal()">✕</button>
+            </div>
+            <form onsubmit="handleEventSubmit(event)">
+                <input type="hidden" id="evEditId">
+                <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+                    <div class="form-group">
+                        <label for="evTitle">Tên sự kiện *</label>
+                        <input type="text" id="evTitle" class="form-control" required placeholder="VD: Hội thảo Blockchain & Web3 ICTU">
+                    </div>
+                    <div class="form-group">
+                        <label for="evOrganizer">Đơn vị tổ chức</label>
+                        <input type="text" id="evOrganizer" class="form-control" placeholder="Đoàn Thanh niên / Khoa CNTT">
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                        <div class="form-group">
+                            <label for="evReward">Mức thưởng (ICTU) *</label>
+                            <input type="number" id="evReward" class="form-control" required min="1" value="20">
+                        </div>
+                        <div class="form-group">
+                            <label for="evStatus">Trạng thái</label>
+                            <select id="evStatus" class="form-control">
+                                <option value="ACTIVE">Đang mở (ACTIVE)</option>
+                                <option value="CLOSED">Đã đóng (CLOSED)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                        <div class="form-group">
+                            <label for="evStart">Bắt đầu *</label>
+                            <input type="datetime-local" id="evStart" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="evEnd">Kết thúc *</label>
+                            <input type="datetime-local" id="evEnd" class="form-control" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeEventModal()">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Lưu sự kiện</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="auth.js"></script>
+    <script src="organizer.js"></script>
+</body>
+</html>
