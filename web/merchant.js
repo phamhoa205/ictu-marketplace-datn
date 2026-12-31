@@ -41,6 +41,9 @@ function switchMerchantTab(tabName) {
         btn.classList.toggle("active", btn.getAttribute("data-tab") === tabName);
     });
 
+    closeMobileSidebar();
+    window.scrollTo(0, 0);
+
     const titles = {
         utilities: "Quản lý Tiện ích & Tồn kho",
         scanner: "Quét / Đối soát Voucher QR",
@@ -87,7 +90,7 @@ async function loadUtilities() {
 
         utilitiesCache = data.items || [];
         if (utilitiesCache.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--text-muted);">Chưa có tiện ích nào.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--text-secondary);">Chưa có tiện ích nào.</td></tr>`;
             return;
         }
 
@@ -101,15 +104,17 @@ async function loadUtilities() {
                 const toggleLabel = isActive ? "Tạm ngưng" : "Mở lại";
                 return `
                     <tr>
-                        <td class="mono">#${u.id}</td>
-                        <td><strong>${escapeHtml(u.title)}</strong><br><small style="color:var(--text-muted);">${escapeHtml(u.description || "")}</small></td>
-                        <td>${escapeHtml(u.category)}</td>
-                        <td class="mono"><strong>${Number(u.token_price).toLocaleString()} ICTU</strong></td>
-                        <td class="mono">${u.stock}</td>
-                        <td>${badge}</td>
-                        <td style="display:flex;gap:6px;flex-wrap:wrap;">
-                            <button class="btn btn-secondary" style="padding:4px 10px;font-size:0.8rem;" onclick="openUtilityModal(${u.id})">Sửa</button>
-                            <button class="btn ${isActive ? "btn-danger" : "btn-primary"}" style="padding:4px 10px;font-size:0.8rem;" onclick="toggleUtilityStatus(${u.id}, '${nextStatus}')">${toggleLabel}</button>
+                        <td class="mono cell-nowrap">#${u.id}</td>
+                        <td style="min-width:220px;"><strong>${escapeHtml(u.title)}</strong>${u.description ? `<br><small style="color:var(--text-secondary);">${escapeHtml(u.description)}</small>` : ""}</td>
+                        <td class="cell-nowrap"><span class="badge badge-neutral">${escapeHtml(u.category)}</span></td>
+                        <td class="mono cell-nowrap"><strong>${Number(u.token_price).toLocaleString()} ICTU</strong></td>
+                        <td class="mono cell-nowrap">${u.stock}</td>
+                        <td class="cell-nowrap">${badge}</td>
+                        <td class="cell-nowrap">
+                            <div class="table-actions">
+                                <button class="btn btn-secondary btn-sm" onclick="openUtilityModal(${u.id})">Sửa</button>
+                                <button class="btn ${isActive ? "btn-danger" : "btn-primary"} btn-sm" onclick="toggleUtilityStatus(${u.id}, '${nextStatus}')">${toggleLabel}</button>
+                            </div>
                         </td>
                     </tr>
                 `;
@@ -121,7 +126,6 @@ async function loadUtilities() {
 }
 
 function openUtilityModal(id = null) {
-    const modal = document.getElementById("utilityModal");
     const titleEl = document.getElementById("utilityModalTitle");
     document.getElementById("utilEditId").value = id || "";
 
@@ -145,12 +149,11 @@ function openUtilityModal(id = null) {
         document.getElementById("utilImageUrl").value = "";
     }
 
-    if (modal) modal.classList.add("active");
+    openModal("utilityModal");
 }
 
 function closeUtilityModal() {
-    const modal = document.getElementById("utilityModal");
-    if (modal) modal.classList.remove("active");
+    closeModal("utilityModal");
 }
 
 async function handleUtilitySubmit(event) {
@@ -288,32 +291,32 @@ async function submitQrVerification(rawText) {
             const v = data.voucher || {};
             renderVerifyBox(
                 "success",
-                "✅ ĐỐI SOÁT THÀNH CÔNG (200 OK)",
+                "ĐỐI SOÁT THÀNH CÔNG (200 OK)",
                 `<strong>Tiện ích:</strong> ${escapeHtml(v.utility_title || "")}<br>
                  <strong>Sinh viên:</strong> ${escapeHtml(v.student_id || "")}<br>
                  <strong>Giá trị:</strong> ${Number(v.token_spent || 0).toLocaleString()} ICTU<br>
-                 <strong>Thời điểm quét:</strong> ${escapeHtml(v.used_at || new Date().toISOString())}`
+                 <strong>Thời điểm quét:</strong> ${escapeHtml(formatDateVN(v.used_at || new Date().toISOString()))}`
             );
             showToast("Đối soát voucher thành công!", "success");
         } else if (res.status === 409) {
             renderVerifyBox(
                 "warning",
-                "⚠️ VOUCHER ĐÃ ĐƯỢC SỬ DỤNG (409 Conflict)",
+                "VOUCHER ĐÃ ĐƯỢC SỬ DỤNG (409 Conflict)",
                 `${escapeHtml(data.error || "Voucher đã được đối soát trước đó.")}<br>
                  <strong>Trạng thái hiện tại:</strong> ${escapeHtml(data.status || "USED")}<br>
-                 <strong>Thời điểm sử dụng cũ:</strong> ${escapeHtml(data.used_at || "Không rõ")}`
+                 <strong>Thời điểm sử dụng cũ:</strong> ${escapeHtml(data.used_at ? formatDateVN(data.used_at) : "Không rõ")}`
             );
             showToast("Cảnh báo: Voucher đã được quét trước đó!", "warning");
         } else {
             renderVerifyBox(
                 "error",
-                `❌ TỪ CHỐI ĐỐI SOÁT (HTTP ${res.status})`,
+                `TỪ CHỐI ĐỐI SOÁT (HTTP ${res.status})`,
                 escapeHtml(data.error || "Mã QR không hợp lệ hoặc không đủ quyền.")
             );
             showToast(data.error || "Đối soát thất bại", "error");
         }
     } catch (err) {
-        renderVerifyBox("error", "❌ LỖI KẾT NỐI", escapeHtml(err.message));
+        renderVerifyBox("error", "LỖI KẾT NỐI", escapeHtml(err.message));
     }
 
     if (box) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -323,16 +326,16 @@ function renderVerifyBox(kind, title, htmlBody) {
     const box = document.getElementById("verifyResultBox");
     if (!box) return;
     const palette = {
-        success: { bg: "#ecfdf5", border: "#10b981", color: "#065f46" },
-        warning: { bg: "#fffbeb", border: "#f59e0b", color: "#92400e" },
-        error: { bg: "#fef2f2", border: "#ef4444", color: "#991b1b" }
+        success: { bg: "#DCFCE7", border: "#86EFAC", color: "#166534", icon: "check-circle" },
+        warning: { bg: "#FEF3C7", border: "#FCD34D", color: "#92400E", icon: "alert-triangle" },
+        error: { bg: "#FEE2E2", border: "#FCA5A5", color: "#991B1B", icon: "x-circle" }
     }[kind];
 
     box.style.display = "block";
     box.style.background = palette.bg;
     box.style.borderColor = palette.border;
     box.style.color = palette.color;
-    box.innerHTML = `<div style="font-weight:700;margin-bottom:6px;">${title}</div><div style="font-size:0.9rem;line-height:1.5;">${htmlBody}</div>`;
+    box.innerHTML = `<div style="font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:6px;">${uiIcon(palette.icon, 16)}<span>${title}</span></div><div style="font-size:0.9rem;line-height:1.6;">${htmlBody}</div>`;
 }
 
 // ==========================================================
@@ -356,7 +359,7 @@ async function loadRedemptionHistory() {
         const rows = data.history || [];
 
         if (rows.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--text-muted);">Không có lượt đối soát nào trong ngày chọn.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--text-secondary);">Không có lượt đối soát nào trong ngày chọn.</td></tr>`;
             return;
         }
 
@@ -368,13 +371,13 @@ async function loadRedemptionHistory() {
                         : `<span class="badge badge-warning">${escapeHtml(r.status)}</span>`;
                 return `
                     <tr>
-                        <td class="mono">#${r.id}</td>
-                        <td>${escapeHtml(r.utility_title)}</td>
-                        <td class="mono">${escapeHtml(r.student_id)}</td>
-                        <td class="mono">${Number(r.token_spent).toLocaleString()} ICTU</td>
-                        <td>${badge}</td>
-                        <td>${escapeHtml(r.redeemed_at || "")}</td>
-                        <td>${escapeHtml(r.used_at || "—")}</td>
+                        <td class="mono cell-nowrap">#${r.id}</td>
+                        <td style="min-width:200px;">${escapeHtml(r.utility_title)}</td>
+                        <td class="mono cell-nowrap">${escapeHtml(r.student_id)}</td>
+                        <td class="mono cell-nowrap">${Number(r.token_spent).toLocaleString()} ICTU</td>
+                        <td class="cell-nowrap">${badge}</td>
+                        <td class="cell-nowrap">${escapeHtml(formatDateVN(r.redeemed_at))}</td>
+                        <td class="cell-nowrap">${r.used_at ? escapeHtml(formatDateVN(r.used_at)) : "--"}</td>
                     </tr>
                 `;
             })

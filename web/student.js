@@ -76,7 +76,7 @@ async function loadStudentBalance() {
     const balanceEl = document.getElementById("profileBalance");
     if (!balanceEl) return;
 
-    balanceEl.textContent = "⏳...";
+    balanceEl.textContent = "Đang tải...";
 
     try {
         const response = await fetch(`${REWARD_API}/my-balance`, {
@@ -443,7 +443,7 @@ async function loadStudentWalletSummary() {
                         <td>${stuEsc(tx.description)}</td>
                         <td class="mono" style="color:${color};font-weight:700;">${sign}${Number(tx.amount).toLocaleString()} ICTU</td>
                         <td class="mono">${tx.txHash ? shortAddress(tx.txHash) : "—"}</td>
-                        <td style="font-size:0.82rem;">${stuEsc(tx.timestamp || "")}</td>
+                        <td class="cell-nowrap" style="font-size:0.82rem;">${stuEsc(formatDateVN(tx.timestamp))}</td>
                     </tr>
                 `;
             })

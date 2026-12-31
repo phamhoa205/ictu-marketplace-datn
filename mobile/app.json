@@ -17,7 +17,9 @@
     "android": {
       "package": "vn.edu.ictu.marketplace",
       "permissions": [
-        "CAMERA"
+        "CAMERA",
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO"
       ],
       "adaptiveIcon": {
         "backgroundColor": "#0F2A4A"
@@ -35,6 +37,14 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "3bc5a186-52c0-4384-a172-fb872039fb44"
+      }
     }
   }
 }

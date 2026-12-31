@@ -318,7 +318,7 @@ async function handleAddStudentSubmit(event) {
     event.preventDefault();
     const btn = document.getElementById("btnAddStudentSubmit");
     btn.disabled = true;
-    btn.innerHTML = "⏳ Đang thêm...";
+    btn.textContent = "Đang thêm...";
 
     const body = {
         studentId: document.getElementById("newStudentId").value.trim(),
@@ -379,7 +379,7 @@ async function handleEditStudentSubmit(event) {
     const btn = document.getElementById("btnEditStudentSubmit");
 
     btn.disabled = true;
-    btn.innerHTML = "⏳ Đang lưu...";
+    btn.textContent = "Đang lưu...";
 
     const body = {
         name: document.getElementById("editName").value.trim(),
@@ -461,7 +461,7 @@ async function onStudentSelectChange() {
     if (previewBox && wallet) {
         previewBox.style.display = "block";
         walletEl.textContent = wallet;
-        balanceEl.textContent = "⏳ Đang đọc từ blockchain...";
+        balanceEl.textContent = "Đang đọc từ blockchain...";
 
         try {
             const res = await fetch(`${API}/balance/${wallet}`, { headers: authHeader() });
@@ -490,7 +490,7 @@ async function handleIssueReward(event) {
     }
 
     btn.disabled = true;
-    btn.innerHTML = "⏳ Đang ký giao dịch & ghi nhận vào khối...";
+    btn.textContent = "Đang ký giao dịch & ghi nhận vào khối...";
 
     let data = null;
     const evidence = window.currentEvidence && window.currentEvidence.issue ? window.currentEvidence.issue : null;
@@ -521,7 +521,7 @@ async function handleIssueReward(event) {
         return;
     } finally {
         btn.disabled = false;
-        btn.innerHTML = "🚀 Xác nhận & Ký giao dịch Trao thưởng";
+        btn.textContent = "Xác nhận & Ký giao dịch Trao thưởng";
     }
 
     // Hiển thị thông báo trao thưởng thành công
@@ -586,7 +586,7 @@ async function handleCheckBalanceCustom() {
     }
 
     resultBox.style.display = "block";
-    resultBox.innerHTML = "<p style='color: var(--text-muted);'>⏳ Đang truy vấn Smart Contract...</p>";
+    resultBox.innerHTML = "<p style='color: var(--text-muted);'>Đang truy vấn Smart Contract...</p>";
 
     try {
         const response = await fetch(`${API}/balance/${wallet}`, { headers: authHeader() });
@@ -601,7 +601,7 @@ async function handleCheckBalanceCustom() {
             <div style="background: var(--bg-alt); padding: 1rem 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border);">
                 <div style="font-size: 0.85rem; color: var(--text-muted);">Số dư ví [${shortAddress(data.wallet)}]:</div>
                 <div style="font-size: 1.5rem; font-weight: 800; color: var(--success); margin: 4px 0;">
-                    🪙 ${data.balance} ICTU
+                    ${data.balance} ICTU
                 </div>
                 ${data.studentName ? `<div style="font-size: 0.85rem; color: var(--primary);">Thuộc sinh viên: <b>${data.studentName}</b> (${data.studentId})</div>` : "<div style='font-size: 0.85rem; color: var(--text-muted);'>Ví này chưa gán cho sinh viên cụ thể trong hệ thống</div>"}
             </div>
@@ -690,7 +690,7 @@ async function loadHistory(page = 1, search = "") {
                                     studentId: r.studentId,
                                     reason: r.reason
                                 }).replace(/"/g, '&quot;')})" style="padding: 2px 8px; font-size: 0.74rem;">
-                                    📎 Xem minh chứng
+                                    ${uiIcon("paperclip", 13)} Xem minh chứng
                                 </button>
                             </div>
                         `;
@@ -855,7 +855,7 @@ function showTxReceiptModal(info) {
         <div style="background: var(--bg-alt); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border); margin-bottom: 1rem;">
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
                 <span style="font-weight: 700; color: var(--primary); font-size: 1.1rem;">${info.title || "Biên lai"}</span>
-                <span class="badge badge-token">🪙 ${info.amount} ICTU</span>
+                <span class="badge badge-success">${info.amount} ICTU</span>
             </div>
             
             <div style="display: grid; grid-template-columns: 140px 1fr; gap: 8px; font-size: 0.88rem;">
@@ -871,7 +871,7 @@ function showTxReceiptModal(info) {
                 <span style="color: var(--text-muted);">Mã Tx Hash:</span>
                 <div style="display: flex; align-items: center; gap: 6px;">
                     <span class="mono" style="word-break: break-all; color: var(--primary); font-size: 0.82rem;">${info.txHash}</span>
-                    <button class="btn btn-icon btn-sm" onclick="copyToClipboard('${info.txHash}', 'Tx Hash')">📋</button>
+                    <button class="btn-icon" onclick="copyToClipboard('${info.txHash}', 'Tx Hash')" title="Sao chép Tx Hash">${uiIcon("copy", 14)}</button>
                 </div>
 
                 ${info.blockNumber ? `
@@ -962,7 +962,7 @@ async function loadAdminProposals() {
                                     studentName: p.studentName,
                                     studentId: p.studentId,
                                     reason: p.reason
-                                }).replace(/"/g, '&quot;')})">📎 Minh chứng</button>
+                                }).replace(/"/g, '&quot;')})">${uiIcon("paperclip", 13)} Minh chứng</button>
                             </div>
                         `;
                     }
@@ -1039,7 +1039,7 @@ async function loadAdminProposals() {
                             studentId: p.studentId,
                             reason: p.reason
                         }).replace(/"/g, '&quot;')})" style="padding: 2px 8px; font-size: 0.74rem;">
-                            📎 Xem minh chứng
+                            ${uiIcon("paperclip", 13)} Xem minh chứng
                         </button>
                     </div>
                 `;
@@ -1078,7 +1078,7 @@ async function approveProposal(proposalId) {
         return;
     }
 
-    showToast("⏳ Đang gửi giao dịch lên Smart Contract Blockchain...", "info");
+    showToast("Đang gửi giao dịch lên Smart Contract Blockchain...", "info");
 
     let data = null;
     try {
@@ -1100,7 +1100,7 @@ async function approveProposal(proposalId) {
     }
 
     // Hiển thị thông báo phê duyệt thành công
-    showToast("🎉 Phê duyệt thành công! Token đã được ghi nhận trên Blockchain.", "success");
+    showToast("Phê duyệt thành công! Token đã được ghi nhận trên Blockchain.", "success");
 
     // Hiển thị biên lai điện tử trong khối try/catch an toàn
     try {
@@ -1236,7 +1236,7 @@ async function handleAddWhitelist(event) {
     }
 
     submitBtn.disabled = true;
-    submitBtn.innerHTML = "⏳ Đang cấp quyền...";
+    submitBtn.textContent = "Đang cấp quyền...";
 
     try {
         const response = await fetch(`${API_BASE}/auth/whitelist`, {
@@ -1250,11 +1250,11 @@ async function handleAddWhitelist(event) {
         if (!response.ok) {
             showToast(data.error || "Cấp quyền thất bại", "error");
             submitBtn.disabled = false;
-            submitBtn.innerHTML = "➕ Cấp quyền";
+            submitBtn.textContent = "Cấp quyền";
             return;
         }
 
-        showToast(`🎉 ${data.message}`, "success");
+        showToast(`${data.message}`, "success");
         emailInput.value = "";
         nameInput.value = "";
         await loadWhitelistTable();
@@ -1264,7 +1264,7 @@ async function handleAddWhitelist(event) {
         showToast("Lỗi kết nối máy chủ", "error");
     } finally {
         submitBtn.disabled = false;
-        submitBtn.innerHTML = "➕ Cấp quyền";
+        submitBtn.textContent = "Cấp quyền";
     }
 }
 
@@ -1346,7 +1346,7 @@ async function loadAdminEscrowOrders() {
                 };
                 const cls = statusColors[o.status] || "badge-secondary";
                 const timeoutBadge = o.isTimedOut
-                    ? ` <span class="badge badge-danger" title="Đơn hàng đã quá hạn 72 giờ kể từ lúc khóa ký quỹ">⏰ Quá hạn 72h</span>`
+                    ? ` <span class="badge badge-danger" title="Đơn hàng đã quá hạn 72 giờ kể từ lúc khóa ký quỹ">${uiIcon("clock", 13)} Quá hạn 72h</span>`
                     : "";
 
                 return `
@@ -1383,7 +1383,7 @@ async function openEscrowDetailModal(orderId) {
         }
 
         const timeoutHtml = o.isTimedOut
-            ? `<div style="padding:10px 12px;background:#fef2f2;border:1px solid #ef4444;border-radius:8px;color:#991b1b;margin-bottom:12px;">⏰ <strong>Cảnh báo quá hạn 72 giờ:</strong> Đơn hàng này đã vượt quá mốc rà soát 72h kể từ lúc ký quỹ (${escHtml(o.created_at)}).</div>`
+            ? `<div style="padding:10px 12px;background:#FEE2E2;border:1px solid #FCA5A5;border-radius:8px;color:#991B1B;margin-bottom:12px;display:flex;align-items:center;gap:8px;">${uiIcon("clock", 16)}<span><strong>Cảnh báo quá hạn 72 giờ:</strong> Đơn hàng này đã vượt quá mốc rà soát 72h kể từ lúc ký quỹ (${escHtml(formatDateVN(o.created_at))}).</span></div>`
             : "";
 
         const disputeHtml =
@@ -1406,7 +1406,7 @@ async function openEscrowDetailModal(orderId) {
                 <span style="color:var(--text-muted);">Trạng thái:</span><strong>${escHtml(o.status)}</strong>
                 <span style="color:var(--text-muted);">Tx Khóa tiền:</span><span class="mono" style="word-break:break-all;">${escHtml(o.lock_tx_hash || "—")}</span>
                 <span style="color:var(--text-muted);">Tx Tất toán:</span><span class="mono" style="word-break:break-all;">${escHtml(o.settle_tx_hash || "—")}</span>
-                <span style="color:var(--text-muted);">Thời gian tạo:</span><span>${escHtml(o.created_at || "")}</span>
+                <span style="color:var(--text-muted);">Thời gian tạo:</span><span>${escHtml(formatDateVN(o.created_at))}</span>
             </div>
             ${disputeHtml}
         `;

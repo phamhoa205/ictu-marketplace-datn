@@ -215,6 +215,8 @@ async function handleProposalSubmit(event) {
         }
 
         showToast("Đề xuất khen thưởng đã được gửi thành công tới Ban Quản trị!", "success");
+        const successBanner = document.getElementById("proposalSuccessBanner");
+        if (successBanner) successBanner.style.display = "flex";
         amountInput.value = "";
         reasonInput.value = "";
         select.value = "";
@@ -260,32 +262,31 @@ function closeMobileSidebar() {
     if (overlay) overlay.classList.remove("active");
 }
 
+let teacherProposalsCache = [];
+
 function switchTeacherTab(tabName) {
     const titleEl = document.getElementById("currentSectionTitle");
     const navItems = document.querySelectorAll(".sidebar-nav-item");
+    const overviewView = document.getElementById("teacher-view-overview");
+    const proposalsView = document.getElementById("teacher-view-proposals");
 
     navItems.forEach(item => {
-        if (item.dataset.tab === tabName) {
-            item.classList.add("active");
-        } else {
-            item.classList.remove("active");
-        }
+        item.classList.toggle("active", item.dataset.tab === tabName);
     });
 
     closeMobileSidebar();
 
     if (tabName === "proposals") {
+        if (overviewView) overviewView.style.display = "none";
+        if (proposalsView) proposalsView.style.display = "block";
         if (titleEl) titleEl.textContent = "Danh sách Đề xuất của tôi";
-        const target = document.getElementById("proposalsPanel");
-        if (target) {
-            target.scrollIntoView({ behavior: "smooth" });
-        }
+        window.scrollTo(0, 0);
+        loadMyProposals();
     } else {
+        if (overviewView) overviewView.style.display = "block";
+        if (proposalsView) proposalsView.style.display = "none";
         if (titleEl) titleEl.textContent = "Tổng quan & Lập đề xuất";
-        const target = document.getElementById("proposalFormPanel") || document.getElementById("adminContentArea");
-        if (target) {
-            target.scrollIntoView({ behavior: "smooth" });
-        }
+        window.scrollTo(0, 0);
     }
 }
 
@@ -308,92 +309,111 @@ async function loadMyProposals() {
         }
 
         const proposals = await response.json();
+        teacherProposalsCache = Array.isArray(proposals) ? proposals : [];
 
         let pendingCount = 0;
         let approvedCount = 0;
-
-        if (proposals.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 2rem;">Chưa có đề xuất khen thưởng nào được tạo.</td></tr>`;
-            if (metricPending) metricPending.textContent = 0;
-            if (metricApproved) metricApproved.textContent = 0;
-            return;
-        }
-
-        let html = "";
-        proposals.forEach(p => {
+        teacherProposalsCache.forEach(p => {
             if (p.status === "PENDING") pendingCount++;
             if (p.status === "APPROVED") approvedCount++;
-
-            let statusBadge = "";
-            if (p.status === "PENDING") {
-                statusBadge = `<span class="badge badge-warning">Chờ duyệt</span>`;
-            } else if (p.status === "APPROVED") {
-                statusBadge = `<span class="badge badge-success">Đã ký Blockchain</span>`;
-            } else {
-                statusBadge = `<span class="badge badge-danger" title="${p.rejectReason || ''}">Từ chối</span>`;
-            }
-
-            let txDisplay = "--";
-            if (p.transactionHash) {
-                txDisplay = `
-                    <div style="display: flex; align-items: center; gap: 6px;">
-                        <a href="https://ibn.ictu.edu.vn/explorer" target="_blank" rel="noopener noreferrer" class="mono recent-tx-link" title="Xem trên IBN Explorer">${shortAddress(p.transactionHash)} ↗</a>
-                        <button class="btn-copy-icon" onclick="copyToClipboard('${p.transactionHash}', 'Mã Tx')" title="Sao chép Tx Hash">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                            </svg>
-                        </button>
-                    </div>
-                `;
-            }
-
-            let evidenceBtn = "";
-            if (p.evidence_name || p.evidence_hash) {
-                evidenceBtn = `
-                    <div style="margin-top: 4px;">
-                        <button class="btn btn-secondary btn-sm" onclick="viewEvidence(${JSON.stringify({
-                            name: p.evidence_name,
-                            hash: p.evidence_hash,
-                            data: p.evidence_data,
-                            studentName: p.studentName,
-                            studentId: p.studentId,
-                            reason: p.reason
-                        }).replace(/"/g, '&quot;')})" style="padding: 2px 8px; font-size: 0.74rem; border-color: var(--primary); color: var(--primary); display: inline-flex; align-items: center; gap: 4px;">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
-                            </svg>
-                            <span>Xem minh chứng</span>
-                        </button>
-                    </div>
-                `;
-            }
-
-            const displayStudentId = /^dtc\d{9}$/i.test(p.studentId || "") ? p.studentId.toUpperCase() : "";
-
-            html += `
-                <tr>
-                    <td class="mono">#${p.id}</td>
-                    <td><strong>${displayStudentId}</strong></td>
-                    <td>${p.studentName || "--"}</td>
-                    <td><span class="badge badge-token">+${p.amount} ICTU</span></td>
-                    <td style="max-width: 250px;">
-                        <div>${p.reason}</div>
-                        ${evidenceBtn}
-                    </td>
-                    <td>${statusBadge}</td>
-                    <td>${txDisplay}</td>
-                    <td style="font-size: 0.82rem; color: var(--text-muted);">${formatDate(p.createdAt)}</td>
-                </tr>
-            `;
         });
 
-        tbody.innerHTML = html;
         if (metricPending) metricPending.textContent = pendingCount;
         if (metricApproved) metricApproved.textContent = approvedCount;
 
+        renderFilteredTeacherProposals();
     } catch (err) {
         console.error("Load proposals error:", err);
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--danger); padding: 1.5rem;">Lỗi tải dữ liệu</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--danger); padding: 1.5rem;">Lỗi kết nối máy chủ</td></tr>`;
     }
+}
+
+function renderFilteredTeacherProposals() {
+    const tbody = document.getElementById("proposalsTableBody");
+    if (!tbody) return;
+
+    const searchQ = (document.getElementById("teacherProposalSearch")?.value || "").trim().toLowerCase();
+    const statusFilter = document.getElementById("teacherProposalStatusFilter")?.value || "";
+
+    const filtered = teacherProposalsCache.filter(p => {
+        if (statusFilter && p.status !== statusFilter) return false;
+        if (searchQ) {
+            const hay = `${p.studentId || ""} ${p.studentName || ""} ${p.reason || ""}`.toLowerCase();
+            if (!hay.includes(searchQ)) return false;
+        }
+        return true;
+    });
+
+    if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 2rem;">Không có đề xuất khen thưởng nào phù hợp.</td></tr>`;
+        return;
+    }
+
+    let html = "";
+    filtered.forEach(p => {
+        let statusBadge = "";
+        if (p.status === "PENDING") {
+            statusBadge = `<span class="badge badge-warning">Chờ duyệt</span>`;
+        } else if (p.status === "APPROVED") {
+            statusBadge = `<span class="badge badge-success">Đã ký Blockchain</span>`;
+        } else {
+            statusBadge = `<span class="badge badge-danger" title="${p.rejectReason || ''}">Từ chối</span>`;
+        }
+
+        let txDisplay = "--";
+        if (p.transactionHash) {
+            txDisplay = `
+                <div class="table-actions">
+                    <a href="https://ibn.ictu.edu.vn/explorer/tx/${p.transactionHash}" target="_blank" rel="noopener noreferrer" class="mono recent-tx-link" title="Xem trên IBN Explorer">${shortAddress(p.transactionHash)}</a>
+                    <button class="btn-icon" onclick="copyToClipboard('${p.transactionHash}', 'Mã Tx')" title="Sao chép Tx Hash">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                    </button>
+                </div>
+            `;
+        }
+
+        let evidenceBtn = "";
+        if (p.evidence_name || p.evidence_hash) {
+            evidenceBtn = `
+                <div style="margin-top: 6px;">
+                    <button class="btn btn-secondary btn-sm" onclick="viewEvidence(${JSON.stringify({
+                        name: p.evidence_name,
+                        hash: p.evidence_hash,
+                        data: p.evidence_data,
+                        studentName: p.studentName,
+                        studentId: p.studentId,
+                        reason: p.reason
+                    }).replace(/"/g, '&quot;')})" style="color: var(--primary); border-color: #BFDBFE; background: #EFF6FF;">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+                        </svg>
+                        <span>Xem minh chứng</span>
+                    </button>
+                </div>
+            `;
+        }
+
+        const displayStudentId = /^dtc\d{9}$/i.test(p.studentId || "") ? p.studentId.toUpperCase() : (p.studentId || "--");
+
+        html += `
+            <tr>
+                <td class="mono cell-nowrap">#${p.id}</td>
+                <td class="mono cell-nowrap"><strong>${displayStudentId}</strong></td>
+                <td>${p.studentName || "--"}</td>
+                <td class="cell-nowrap"><span class="badge badge-success">+${p.amount} ICTU</span></td>
+                <td style="min-width: 220px;">
+                    <div>${p.reason}</div>
+                    ${evidenceBtn}
+                </td>
+                <td class="cell-nowrap">${statusBadge}</td>
+                <td class="cell-nowrap">${txDisplay}</td>
+                <td class="cell-nowrap" style="font-size: 0.82rem; color: var(--text-secondary);">${formatDateVN(p.createdAt)}</td>
+            </tr>
+        `;
+    });
+
+    tbody.innerHTML = html;
 }

@@ -50,6 +50,9 @@ function switchOrganizerTab(tabName) {
         btn.classList.toggle("active", btn.getAttribute("data-tab") === tabName);
     });
 
+    closeMobileSidebar();
+    window.scrollTo(0, 0);
+
     const titles = {
         events: "Danh sách Sự kiện ICTU",
         projector: "Chiếu QR Điểm danh Động (18s)",
@@ -112,15 +115,17 @@ async function loadEvents() {
                     : `<span class="badge badge-danger">CLOSED</span>`;
                 return `
                     <tr>
-                        <td class="mono">#${ev.id}</td>
-                        <td><strong>${escapeHtml(ev.title)}</strong></td>
+                        <td class="mono cell-nowrap">#${ev.id}</td>
+                        <td style="min-width:220px;"><strong>${escapeHtml(ev.title)}</strong></td>
                         <td>${escapeHtml(ev.organizer)}</td>
-                        <td class="mono"><strong>+${Number(ev.reward_amount).toLocaleString()} ICTU</strong></td>
-                        <td style="font-size:0.82rem;">${escapeHtml(ev.start_time?.slice(0, 16).replace("T", " "))}<br>→ ${escapeHtml(ev.end_time?.slice(0, 16).replace("T", " "))}</td>
-                        <td>${badge}</td>
-                        <td style="display:flex;gap:6px;flex-wrap:wrap;">
-                            <button class="btn btn-primary" style="padding:4px 10px;font-size:0.8rem;" onclick="openProjector(${ev.id})" ${isActive ? "" : "disabled"}>Chiếu QR</button>
-                            <button class="btn btn-secondary" style="padding:4px 10px;font-size:0.8rem;" onclick="openEventModal(${ev.id})">Sửa</button>
+                        <td class="mono cell-nowrap"><strong>+${Number(ev.reward_amount).toLocaleString()} ICTU</strong></td>
+                        <td class="cell-nowrap" style="font-size:0.82rem;">${escapeHtml(formatDateVN(ev.start_time))}<br>→ ${escapeHtml(formatDateVN(ev.end_time))}</td>
+                        <td class="cell-nowrap">${badge}</td>
+                        <td class="cell-nowrap">
+                            <div class="table-actions">
+                                <button class="btn btn-primary btn-sm" onclick="openProjector(${ev.id})" ${isActive ? "" : "disabled"}>Chiếu QR</button>
+                                <button class="btn btn-secondary btn-sm" onclick="openEventModal(${ev.id})">Sửa</button>
+                            </div>
                         </td>
                     </tr>
                 `;
@@ -183,12 +188,11 @@ function openEventModal(id = null) {
         document.getElementById("evEnd").value = toDatetimeLocal(later.toISOString());
     }
 
-    if (modal) modal.classList.add("active");
+    openModal("eventModal");
 }
 
 function closeEventModal() {
-    const modal = document.getElementById("eventModal");
-    if (modal) modal.classList.remove("active");
+    closeModal("eventModal");
 }
 
 async function handleEventSubmit(event) {
@@ -334,12 +338,12 @@ async function loadEventCheckins() {
                 if (c.tx_status === "FAILED") badge = `<span class="badge badge-danger">FAILED</span>`;
                 return `
                     <tr>
-                        <td class="mono">#${c.id}</td>
-                        <td class="mono"><strong>${escapeHtml(c.student_id)}</strong></td>
-                        <td>${escapeHtml(c.student_name || "—")}</td>
-                        <td>${escapeHtml(c.checked_in_at || "")}</td>
-                        <td>${badge}</td>
-                        <td class="mono">${c.tx_hash ? shortAddress(c.tx_hash) : "—"}</td>
+                        <td class="mono cell-nowrap">#${c.id}</td>
+                        <td class="mono cell-nowrap"><strong>${escapeHtml(c.student_id)}</strong></td>
+                        <td>${escapeHtml(c.student_name || "--")}</td>
+                        <td class="cell-nowrap">${escapeHtml(formatDateVN(c.checked_in_at))}</td>
+                        <td class="cell-nowrap">${badge}</td>
+                        <td class="mono cell-nowrap">${c.tx_hash ? shortAddress(c.tx_hash) : "--"}</td>
                     </tr>
                 `;
             })

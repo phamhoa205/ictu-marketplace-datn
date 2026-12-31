@@ -64,7 +64,7 @@ function toggleStudentPasswordForm() {
     } else {
         form.style.display = "none";
         if (toggleText) toggleText.textContent = "Đăng nhập bằng Mã sinh viên & Mật khẩu";
-        if (toggleIcon) toggleIcon.textContent = "🔐";
+        if (toggleIcon) toggleIcon.innerHTML = uiIcon("lock", 15);
     }
 }
 
@@ -144,7 +144,7 @@ function triggerMicrosoftSignIn(roleTarget) {
 // Gửi Access Token / Credential lên Backend
 // ==========================================
 async function performGoogleBackendAuth(payload) {
-    showToast("⏳ Đang xác thực tài khoản với máy chủ...", "info");
+    showToast("Đang xác thực tài khoản với máy chủ...", "info");
 
     try {
         const response = await fetch(GOOGLE_AUTH_API, {
@@ -165,7 +165,7 @@ async function performGoogleBackendAuth(payload) {
         localStorage.setItem("user", JSON.stringify(data));
 
         const welcomeName = data.studentName || data.teacherName || data.name || data.username;
-        showToast(`🎉 Xin chào ${welcomeName}! Đang chuyển hướng...`, "success");
+        showToast(`Xin chào ${welcomeName}! Đang chuyển hướng...`, "success");
 
         setTimeout(() => {
             if (typeof redirectByRole === "function") {
@@ -205,7 +205,7 @@ async function handleTeacherLoginSubmit(event) {
     }
 
     submitBtn.disabled = true;
-    submitBtn.innerHTML = "⏳ Đang xác thực...";
+    submitBtn.textContent = "Đang xác thực...";
 
     try {
         const response = await fetch(LOGIN_API, {
@@ -219,7 +219,7 @@ async function handleTeacherLoginSubmit(event) {
         if (!response.ok) {
             showToast(data.error || "Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.", "error");
             submitBtn.disabled = false;
-            submitBtn.innerHTML = "🚀 Đăng nhập Quản trị / Giảng viên";
+            submitBtn.textContent = "Đăng nhập Quản trị / Giảng viên";
             return;
         }
 
@@ -227,7 +227,7 @@ async function handleTeacherLoginSubmit(event) {
         localStorage.setItem("user", JSON.stringify(data));
 
         const displayName = data.teacherName || data.name || data.username;
-        showToast(`🎉 Xin chào ${displayName}! Đang chuyển hướng...`, "success");
+        showToast(`Xin chào ${displayName}! Đang chuyển hướng...`, "success");
 
         setTimeout(() => {
             if (typeof redirectByRole === "function") {
@@ -249,7 +249,7 @@ async function handleTeacherLoginSubmit(event) {
         console.error("Teacher login error:", err);
         showToast("Lỗi kết nối máy chủ backend", "error");
         submitBtn.disabled = false;
-        submitBtn.innerHTML = "🚀 Đăng nhập Quản trị / Giảng viên";
+        submitBtn.textContent = "Đăng nhập Quản trị / Giảng viên";
     }
 }
 
@@ -269,7 +269,7 @@ async function handleStudentLoginSubmit(event) {
     }
 
     submitBtn.disabled = true;
-    submitBtn.innerHTML = "⏳ Đang xác thực sinh viên...";
+    submitBtn.textContent = "Đang xác thực sinh viên...";
 
     try {
         const response = await fetch(LOGIN_API, {
@@ -283,14 +283,14 @@ async function handleStudentLoginSubmit(event) {
         if (!response.ok) {
             showToast(data.error || "Đăng nhập sinh viên thất bại", "error");
             submitBtn.disabled = false;
-            submitBtn.innerHTML = "🚀 Đăng nhập bằng Mã SV";
+            submitBtn.textContent = "Đăng nhập bằng Mã SV";
             return;
         }
 
         if (data.role !== "STUDENT") {
             showToast("Tài khoản này không thuộc nhóm Sinh viên. Vui lòng đăng nhập qua cổng Quản trị.", "warning");
             submitBtn.disabled = false;
-            submitBtn.innerHTML = "🚀 Đăng nhập bằng Mã SV";
+            submitBtn.textContent = "Đăng nhập bằng Mã SV";
             return;
         }
 
@@ -298,7 +298,7 @@ async function handleStudentLoginSubmit(event) {
         localStorage.setItem("user", JSON.stringify(data));
 
         const studentName = data.studentName || data.name || data.studentId;
-        showToast(`🎉 Xin chào ${studentName}! Đang chuyển hướng...`, "success");
+        showToast(`Xin chào ${studentName}! Đang chuyển hướng...`, "success");
 
         setTimeout(() => {
             window.location.href = "student.html";
@@ -308,7 +308,7 @@ async function handleStudentLoginSubmit(event) {
         console.error("Student login error:", err);
         showToast("Lỗi kết nối máy chủ backend", "error");
         submitBtn.disabled = false;
-        submitBtn.innerHTML = "🚀 Đăng nhập bằng Mã SV";
+        submitBtn.textContent = "Đăng nhập bằng Mã SV";
     }
 }
 
@@ -319,9 +319,9 @@ function togglePassword(inputId, btnId) {
     if (!input || !btn) return;
     if (input.type === "password") {
         input.type = "text";
-        btn.textContent = "🙈";
+        btn.innerHTML = uiIcon("eye-off", 16);
     } else {
         input.type = "password";
-        btn.textContent = "👁️";
+        btn.innerHTML = uiIcon("eye", 16);
     }
 }
