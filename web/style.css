@@ -3363,3 +3363,125 @@ body.login-page .login-footer-api > span {
     min-width: 0;
     overflow: hidden;
 }
+
+
+/* ==========================================================================
+   STUDENT PORTAL - 4 INDEPENDENT VIEWS, QUICK ACTIONS & SUB-TABS
+   ========================================================================== */
+.student-view {
+    display: none;
+}
+
+.student-view.active {
+    display: block;
+}
+
+.quick-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+}
+
+.quick-action-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border: 1px solid #BAE6FD;
+    background: #F0F9FF;
+    color: #0F172A;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.quick-action-card:hover {
+    background: #E0F2FE;
+    border-color: #0284C7;
+    transform: translateY(-1px);
+}
+
+.quick-action-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: #FFFFFF;
+    border: 1px solid #BAE6FD;
+    color: #0284C7;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.quick-action-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.quick-action-text strong {
+    font-size: 0.9rem;
+    color: #0C4A6E;
+}
+
+.quick-action-text span {
+    font-size: 0.78rem;
+    color: #475569;
+}
+
+.student-subtabs {
+    display: inline-flex;
+    gap: 8px;
+    padding: 5px;
+    background: #F0F9FF;
+    border: 1px solid #BAE6FD;
+    border-radius: 10px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+}
+
+.student-subtab-btn {
+    min-height: 36px;
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: #334155;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.student-subtab-btn.active {
+    background: #0284C7;
+    color: #FFFFFF;
+}
+
+.subtab-count-badge {
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.25);
+    color: inherit;
+}
+
+.student-subtab-btn:not(.active) .subtab-count-badge {
+    background: #DBEAFE;
+    color: #0369A1;
+}
+
+.student-subtab-pane {
+    display: none;
+}
+
+.student-subtab-pane.active {
+    display: block;
+}

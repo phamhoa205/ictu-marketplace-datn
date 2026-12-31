@@ -235,53 +235,57 @@ function closeMobileSidebar() {
 }
 
 function switchStudentTab(tabName) {
-    const titleEl = document.getElementById("currentSectionTitle");
-    const navItems = document.querySelectorAll(".sidebar-nav-item");
+    const validTabs = ["overview", "history", "utilities", "password"];
+    const targetTab = validTabs.includes(tabName) ? tabName : "overview";
 
-    navItems.forEach(item => {
-        if (item.dataset.tab === tabName) {
-            item.classList.add("active");
-        } else {
-            item.classList.remove("active");
-        }
+    const titleEl = document.getElementById("currentSectionTitle");
+    const titles = {
+        overview: "Tổng quan & Ví Blockchain",
+        history: "Lịch sử Ví & Giao dịch",
+        utilities: "Đổi Tiện ích & Kho Voucher",
+        password: "Đổi mật khẩu tài khoản"
+    };
+    if (titleEl) titleEl.textContent = titles[targetTab];
+
+    document.querySelectorAll(".sidebar-nav-item[data-tab]").forEach((item) => {
+        item.classList.toggle("active", item.dataset.tab === targetTab);
+    });
+
+    validTabs.forEach((t) => {
+        const viewEl = document.getElementById(`student-view-${t}`);
+        if (viewEl) viewEl.classList.toggle("active", t === targetTab);
     });
 
     closeMobileSidebar();
+    window.scrollTo(0, 0);
 
-    if (tabName === "history") {
-        if (titleEl) titleEl.textContent = "Lịch sử Ví & Giao dịch";
-        const target = document.getElementById("studentWalletSummaryPanel") || document.getElementById("studentHistoryPanel");
-        if (target) {
-            target.scrollIntoView({ behavior: "smooth" });
-        }
-    } else if (tabName === "utilities") {
-        if (titleEl) titleEl.textContent = "Đổi Tiện ích & Kho Voucher QR";
-        const target = document.getElementById("studentMarketplacePanel");
-        if (target) {
-            target.scrollIntoView({ behavior: "smooth" });
-        }
+    if (targetTab === "history") {
+        refreshStudentHistory();
+    } else if (targetTab === "utilities") {
         loadStudentMarketplace();
-    } else {
-        if (titleEl) titleEl.textContent = "Tổng quan & Ví Blockchain";
-        const target = document.getElementById("studentOverviewArea");
-        if (target) {
-            target.scrollIntoView({ behavior: "smooth" });
-        }
+    } else if (targetTab === "overview") {
+        loadStudentBalance();
     }
 }
 
-// ==========================================
-// Modal Helpers
-// ==========================================
-function openModal(modalId) {
-    const modal = document.getElementById(modalId);
-    if (modal) modal.classList.add("active");
+function switchUtilitiesSubTab(subTab) {
+    const target = subTab === "vouchers" ? "vouchers" : "catalog";
+    document.querySelectorAll(".student-subtab-btn[data-subtab]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.subtab === target);
+    });
+    const catPane = document.getElementById("student-subtab-catalog");
+    const vouPane = document.getElementById("student-subtab-vouchers");
+    if (catPane) catPane.classList.toggle("active", target === "catalog");
+    if (vouPane) vouPane.classList.toggle("active", target === "vouchers");
 }
 
-function closeModal(modalId) {
-    const modal = document.getElementById(modalId);
-    if (modal) modal.classList.remove("active");
+async function refreshStudentHistory() {
+    await Promise.all([loadStudentRewards(), loadStudentWalletSummary()]);
 }
+
+// ==========================================
+// Transaction Receipt Modal (uses shared auth.js openModal/closeModal)
+// ==========================================
 
 function viewReceipt(item) {
     const content = document.getElementById("txReceiptContent");
@@ -331,16 +335,12 @@ function viewReceipt(item) {
 }
 
 // ==========================================
-// Change Password Modal & Logic
+// Change Password View Logic (View 4)
 // ==========================================
 function openChangePasswordModal() {
+    switchStudentTab("password");
     const oldP = document.getElementById("oldPassword");
-    const newP = document.getElementById("newPassword");
-    const confP = document.getElementById("confirmPassword");
-    if (oldP) oldP.value = "";
-    if (newP) newP.value = "";
-    if (confP) confP.value = "";
-    openModal("changePasswordModal");
+    if (oldP) oldP.focus();
 }
 
 async function handleChangePasswordSubmit(event) {
@@ -361,7 +361,7 @@ async function handleChangePasswordSubmit(event) {
     }
 
     saveBtn.disabled = true;
-    saveBtn.innerHTML = "Đang cập nhật...";
+    saveBtn.textContent = "Đang cập nhật...";
 
     try {
         const response = await fetch(`${API_BASE}/auth/change-password`, {
@@ -375,19 +375,20 @@ async function handleChangePasswordSubmit(event) {
         if (!response.ok) {
             showToast(data.error || "Đổi mật khẩu thất bại", "error");
             saveBtn.disabled = false;
-            saveBtn.innerHTML = "Lưu mật khẩu";
+            saveBtn.textContent = "Lưu mật khẩu";
             return;
         }
 
         showToast("Đổi mật khẩu thành công! Vui lòng ghi nhớ mật khẩu mới.", "success");
-        closeModal("changePasswordModal");
+        const form = document.getElementById("studentChangePasswordForm");
+        if (form) form.reset();
         saveBtn.disabled = false;
-        saveBtn.innerHTML = "Lưu mật khẩu";
+        saveBtn.textContent = "Lưu mật khẩu";
     } catch (err) {
         console.error("Change password error:", err);
         showToast("Lỗi kết nối máy chủ", "error");
         saveBtn.disabled = false;
-        saveBtn.innerHTML = "Lưu mật khẩu";
+        saveBtn.textContent = "Lưu mật khẩu";
     }
 }
 
@@ -498,6 +499,8 @@ async function loadStudentMarketplace() {
             const res = await fetch(`${API_BASE}/utilities/my-vouchers`, { headers: authHeader() });
             const data = await res.json();
             studentVouchersCache = data.vouchers || [];
+            const countBadge = document.getElementById("studentVoucherCountBadge");
+            if (countBadge) countBadge.textContent = String(studentVouchersCache.length);
             if (studentVouchersCache.length === 0) {
                 vBody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:1.5rem;color:var(--text-muted);">Bạn chưa đổi voucher nào.</td></tr>`;
             } else {
@@ -540,6 +543,7 @@ async function redeemUtilityFromWeb(utilityId, title, price) {
         showToast(`Đổi thành công "${title}"! Mã QR đã vào Kho Voucher của bạn.`, "success");
         await loadStudentMarketplace();
         await loadStudentWalletSummary();
+        switchUtilitiesSubTab("vouchers");
     } catch (err) {
         showToast("Lỗi kết nối: " + err.message, "error");
     }
