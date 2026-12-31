@@ -64,8 +64,9 @@ app.get("/", (req, res) => {
 });
 
 app.get("/health", (req, res) => {
-    res.json({
-        status: "OK",
+    res.status(200).json({
+        status: "ok",
+        service: "ictu-marketplace-api",
         timestamp: new Date().toISOString()
     });
 });

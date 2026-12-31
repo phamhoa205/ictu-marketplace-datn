@@ -118,14 +118,74 @@ async function sendIbnTx(to, data, gasLimit = 350000) {
 
     return {
         hash: txHash,
-        wait: async () => ({
-            blockNumber: body.blockNumber || 1,
-            gasUsed: body.gasUsed ? BigInt(body.gasUsed) : BigInt(100000),
-            transactionHash: txHash,
-            hash: txHash,
-            logs
-        })
+        wait: async () => {
+            if (logs.length > 0) {
+                return {
+                    blockNumber: body.blockNumber || 1,
+                    gasUsed: body.gasUsed ? BigInt(body.gasUsed) : BigInt(100000),
+                    transactionHash: txHash,
+                    hash: txHash,
+                    logs
+                };
+            }
+            // IBN Gateway returns HTTP 202 before mining; poll briefly for receipt/logs
+            const polled = await pollIbnTxReceipt(txHash);
+            return {
+                blockNumber: (polled && polled.blockNumber) || body.blockNumber || 1,
+                gasUsed: polled && polled.gasUsed ? BigInt(polled.gasUsed) : BigInt(100000),
+                transactionHash: txHash,
+                hash: txHash,
+                logs: (polled && Array.isArray(polled.logs) ? polled.logs : logs)
+            };
+        }
     };
+}
+
+async function pollIbnTxReceipt(txHash, maxAttempts = 6, delayMs = 2000) {
+    if (!txHash) return null;
+    const cfg = getConfig();
+    if (!cfg.isIbnGatewayMode) return null;
+
+    for (let i = 0; i < maxAttempts; i++) {
+        try {
+            const res = await fetch(`${cfg.ibnBaseUrl}/api/transactions/${txHash}`, {
+                method: "GET",
+                headers: { "X-API-Key": cfg.ibnApiKey, Accept: "application/json" }
+            });
+            if (res.ok) {
+                const data = await res.json();
+                const receipt = data.receipt || data.transaction || data;
+                if (receipt && (Array.isArray(receipt.logs) && receipt.logs.length > 0 || receipt.blockNumber)) {
+                    return receipt;
+                }
+            }
+        } catch (_) {
+            // ignore transient poll error
+        }
+        await new Promise((r) => setTimeout(r, delayMs));
+    }
+    return null;
+}
+
+async function callIbnContractRead(contractName, contractAddress, method, args = []) {
+    const cfg = getConfig();
+    const res = await fetch(`${cfg.ibnBaseUrl}/api/contracts/${contractName}/call`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-API-Key": cfg.ibnApiKey
+        },
+        body: JSON.stringify({
+            address: contractAddress || undefined,
+            contractAddress: contractAddress || undefined,
+            method,
+            args
+        })
+    });
+    if (!res.ok) {
+        throw new Error(`IBN Gateway call ${contractName}.${method} failed (HTTP ${res.status})`);
+    }
+    return res.json();
 }
 
 function parseRewardAmount(rawAmount) {
@@ -167,19 +227,11 @@ async function getStudentBalance(studentAddress) {
 
     if (cfg.isIbnGatewayMode) {
         try {
-            const res = await fetch(`${cfg.ibnBaseUrl}/api/contracts/RewardToken/call`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "X-API-Key": cfg.ibnApiKey
-                },
-                body: JSON.stringify({ method: "balanceOf", args: [cleanAddress] })
-            });
-            if (res.ok) {
-                const data = await res.json();
-                if (data && data.result !== undefined) {
-                    return BigInt(parseRewardAmount(data.result));
-                }
+            const data = await callIbnContractRead("RewardToken", cfg.rewardTokenAddress, "balanceOf", [
+                cleanAddress
+            ]);
+            if (data && data.result !== undefined) {
+                return BigInt(parseRewardAmount(data.result));
             }
         } catch (_) {
             // fallback below
@@ -392,7 +444,27 @@ const marketplaceContract = {
         }
 
         const receipt = await tx.wait();
-        const onchainOrderId = extractOrderIdFromReceipt(receipt);
+        let onchainOrderId = extractOrderIdFromReceipt(receipt);
+
+        // Fallback for IBN Gateway HTTP 202 when receipt logs are not returned synchronously:
+        // read nextOrderId() from ICTUMarketplace and compute (nextOrderId - 1)
+        if (!onchainOrderId && cfg.isIbnGatewayMode) {
+            try {
+                const nextRes = await callIbnContractRead(
+                    "ICTUMarketplace",
+                    cfg.marketplaceAddress,
+                    "nextOrderId",
+                    []
+                );
+                if (nextRes && nextRes.result !== undefined) {
+                    const nextVal = Number(BigInt(nextRes.result.toString()));
+                    if (nextVal > 1) onchainOrderId = nextVal - 1;
+                }
+            } catch (_) {
+                // leave null so caller triggers safe rollback
+            }
+        }
+
         return {
             hash: tx.hash,
             onchainOrderId,

@@ -1,0 +1,35 @@
+{
+  "project": "ICTU Marketplace (DATN)",
+  "chain": "production",
+  "chainId": 2025,
+  "gatewayUrl": "https://ibn.ictu.edu.vn",
+  "accountId": "6af7e9479ce30a3278af2087",
+  "adminAddress": "0xAa9B8A6F0DeD5AbAb6b38159263151477F38a382",
+  "deployedAt": "2026-12-31T10:40:55.480Z",
+  "contracts": {
+    "RewardTokenV2": {
+      "address": "0x60Fa13b508D46b303322909aFa1C58532864dCF5",
+      "txHash": "0xb97536699dbba2a515c300368a7a1819d84dcf893ef1b65b7870bd51c6a8e18f"
+    },
+    "RewardManager": {
+      "address": "0xFC474FD9a1E9D00E927DA1b0793A0B7aFf061BA9",
+      "txHash": "0x78b0f61d2c53fc32ea7cc770b9453c6c0bf8d29184574de4904e4d282ba676c8",
+      "constructorArgs": [
+        "0x60Fa13b508D46b303322909aFa1C58532864dCF5"
+      ]
+    },
+    "ICTUMarketplace": {
+      "address": "0xdEDB844C9da4e15857Bc22259C37D7EB6981Efa9",
+      "txHash": "0x787e390e4c87a99efa35f8619036f9f85183b1def51bb0a4c639c86aee3e577a",
+      "constructorArgs": [
+        "0x60Fa13b508D46b303322909aFa1C58532864dCF5",
+        "0xAa9B8A6F0DeD5AbAb6b38159263151477F38a382"
+      ]
+    }
+  },
+  "roleSetup": {
+    "grantMinterTx": "0x7372c407dc6d230e7ccd1467409f2bca5d75f1492849d96cd74ed0a84081310e",
+    "grantOperatorTx": "0x0c912844cd401a674366d1d2c3ab1aaa78694b9163eb852bf590a19ebabb313a",
+    "setWhitelistedRouterTx": "0xbe53be04162669eda612d6718d65e6b18899074cef1eb3464400d20187c34773"
+  }
+}

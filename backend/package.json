@@ -6,7 +6,11 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "migrate": "node database/migrate-marketplace.js",
+    "seed:local": "node scripts/seed-marketplace.js",
+    "sync-abis": "node scripts/sync-abis.js",
+    "test": "node tests/marketplace-integration.test.js",
+    "test:e2e": "node tests/e2e-hardhat-smoke.test.js"
   },
   "keywords": [],
   "author": "",
