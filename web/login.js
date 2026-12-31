@@ -12,7 +12,7 @@ const GOOGLE_AUTH_API = `${AUTH_BASE}/auth/google`;
 const GOOGLE_CLIENT_ID =
     (typeof window !== "undefined" && window.ICTU_CONFIG && window.ICTU_CONFIG.GOOGLE_CLIENT_ID)
         ? window.ICTU_CONFIG.GOOGLE_CLIENT_ID
-        : "";
+        : "1028946700644-f8ktn81rrvpthcnbefskcboh1t5r56fi.apps.googleusercontent.com";
 
 let googleTokenClient = null;
 let currentAuthRoleTarget = "STUDENT"; // "STUDENT" hoặc "TEACHER"

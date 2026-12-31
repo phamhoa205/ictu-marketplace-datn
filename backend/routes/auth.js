@@ -139,6 +139,15 @@ router.post("/google", async (req, res) => {
                     });
                 }
                 const payload = await googleRes.json();
+                if (
+                    process.env.GOOGLE_CLIENT_ID &&
+                    payload.aud &&
+                    payload.aud !== process.env.GOOGLE_CLIENT_ID
+                ) {
+                    return res.status(401).json({
+                        error: "Google ID Token không khớp với ứng dụng ICTU Marketplace."
+                    });
+                }
                 email = payload.email ? String(payload.email).trim().toLowerCase() : "";
                 fullName = payload.name || payload.given_name || (email ? email.split("@")[0] : "");
             } catch (gErr) {
