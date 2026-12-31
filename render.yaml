@@ -1,0 +1,40 @@
+services:
+  - type: web
+    name: ictu-marketplace-datn-api
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        sync: false
+      - key: DB_MODE
+        sync: false
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: QR_HMAC_SECRET
+        sync: false
+      - key: ALLOW_DEMO_AUTH
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: CHAIN_MODE
+        sync: false
+      - key: IBN_API_URL
+        sync: false
+      - key: IBN_API_KEY
+        sync: false
+      - key: IBN_ACCOUNT_ID
+        sync: false
+      - key: REWARD_TOKEN_V2_ADDRESS
+        sync: false
+      - key: REWARD_MANAGER_ADDRESS
+        sync: false
+      - key: MARKETPLACE_ADDRESS
+        sync: false

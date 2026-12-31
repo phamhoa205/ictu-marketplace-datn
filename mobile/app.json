@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "ICTU Marketplace",
+    "slug": "ictu-marketplace",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "ictu-marketplace",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "vn.edu.ictu.marketplace",
+      "infoPlist": {
+        "NSCameraUsageDescription": "ICTU Marketplace cần quyền sử dụng Camera để quét mã QR điểm danh sự kiện, đối soát voucher và xác nhận bàn giao Escrow."
+      }
+    },
+    "android": {
+      "package": "vn.edu.ictu.marketplace",
+      "permissions": [
+        "CAMERA"
+      ],
+      "adaptiveIcon": {
+        "backgroundColor": "#0F2A4A"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "ICTU Marketplace cần quyền Camera để quét mã QR điểm danh sự kiện, đổi voucher và bàn giao đơn ký quỹ Escrow."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
