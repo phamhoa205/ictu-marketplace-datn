@@ -4,9 +4,15 @@
     "slug": "ictu-marketplace",
     "version": "1.0.0",
     "orientation": "portrait",
+    "icon": "./assets/icon.png",
     "scheme": "ictu-marketplace",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0F2A4A"
+    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "vn.edu.ictu.marketplace",
@@ -22,7 +28,8 @@
         "android.permission.RECORD_AUDIO"
       ],
       "adaptiveIcon": {
-        "backgroundColor": "#0F2A4A"
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0456C5"
       }
     },
     "plugins": [

@@ -18,7 +18,8 @@
       },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://ictu-marketplace-datn.onrender.com/api",
-        "EXPO_PUBLIC_IBN_EXPLORER_URL": "https://explorer.ibn.ictu.edu.vn"
+        "EXPO_PUBLIC_IBN_EXPLORER_URL": "https://explorer.ibn.ictu.edu.vn",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "1028946700644-f8ktn81rrvpthcnbefskcboh1t5r56fi.apps.googleusercontent.com"
       }
     },
     "production": {
@@ -28,7 +29,8 @@
       },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://ictu-marketplace-datn.onrender.com/api",
-        "EXPO_PUBLIC_IBN_EXPLORER_URL": "https://explorer.ibn.ictu.edu.vn"
+        "EXPO_PUBLIC_IBN_EXPLORER_URL": "https://explorer.ibn.ictu.edu.vn",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "1028946700644-f8ktn81rrvpthcnbefskcboh1t5r56fi.apps.googleusercontent.com"
       }
     }
   },

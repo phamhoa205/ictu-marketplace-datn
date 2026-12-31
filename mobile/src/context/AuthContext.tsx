@@ -15,7 +15,13 @@ interface LoginResponse {
   studentId?: string | null;
   name?: string;
   studentName?: string;
+  teacherName?: string;
   wallet?: string | null;
+}
+
+export interface GoogleLoginPayload {
+  credential?: string;
+  access_token?: string;
 }
 
 interface AuthContextValue {
@@ -23,6 +29,7 @@ interface AuthContextValue {
   token: string | null;
   loading: boolean;
   login: (username: string, password: string) => Promise<void>;
+  loginWithGoogle: (payload: GoogleLoginPayload) => Promise<void>;
   logout: () => Promise<void>;
   refreshMe: () => Promise<void>;
 }
@@ -87,13 +94,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       username: res.username,
       role: res.role,
       studentId: res.studentId || null,
-      name: res.studentName || res.name || res.username,
+      name: res.studentName || res.teacherName || res.name || res.username,
+      wallet: res.wallet || null,
+    });
+  }, []);
+
+  const loginWithGoogle = useCallback(async (payload: GoogleLoginPayload) => {
+    const res = await apiRequest<LoginResponse>("/auth/google", {
+      method: "POST",
+      body: payload,
+      skipAuth: true,
+    });
+
+    await saveStoredToken(res.token);
+    setToken(res.token);
+    setUser({
+      username: res.username,
+      role: res.role,
+      studentId: res.studentId || null,
+      name: res.studentName || res.teacherName || res.name || res.username,
       wallet: res.wallet || null,
     });
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, logout, refreshMe }}>
+    <AuthContext.Provider
+      value={{ user, token, loading, login, loginWithGoogle, logout, refreshMe }}
+    >
       {children}
     </AuthContext.Provider>
   );
