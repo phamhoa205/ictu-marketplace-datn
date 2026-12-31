@@ -206,7 +206,7 @@ export default function ScannerTabScreen() {
     return (
       <View style={styles.cameraContainer}>
         <CameraView
-          style={StyleSheet.absoluteFillObject}
+          style={StyleSheet.absoluteFill}
           facing="back"
           barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
           onBarcodeScanned={isLocked ? undefined : handleBarcodeScanned}
@@ -376,7 +376,11 @@ const styles = StyleSheet.create({
   segmentTextActive: { color: COLORS.white },
   cameraContainer: { flex: 1, position: "relative", backgroundColor: "#000" },
   overlayFrame: {
-    ...StyleSheet.absoluteFillObject,
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
     justifyContent: "center",
     alignItems: "center",
     backgroundColor: "rgba(15, 42, 74, 0.35)",

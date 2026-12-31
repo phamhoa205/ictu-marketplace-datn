@@ -27,7 +27,11 @@ export default function TabsLayout() {
         options={{
           title: "Ví của tôi",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="wallet-outline" size={size} color={color} />
+            <Ionicons
+              name="wallet-outline"
+              size={size}
+              color={typeof color === "string" ? color : COLORS.textMuted}
+            />
           ),
         }}
       />
@@ -36,7 +40,11 @@ export default function TabsLayout() {
         options={{
           title: "Tiện ích",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="gift-outline" size={size} color={color} />
+            <Ionicons
+              name="gift-outline"
+              size={size}
+              color={typeof color === "string" ? color : COLORS.textMuted}
+            />
           ),
         }}
       />
@@ -45,7 +53,11 @@ export default function TabsLayout() {
         options={{
           title: "Chợ SV",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="storefront-outline" size={size} color={color} />
+            <Ionicons
+              name="storefront-outline"
+              size={size}
+              color={typeof color === "string" ? color : COLORS.textMuted}
+            />
           ),
         }}
       />
@@ -54,7 +66,11 @@ export default function TabsLayout() {
         options={{
           title: "Quét QR",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="qr-code-outline" size={size} color={color} />
+            <Ionicons
+              name="qr-code-outline"
+              size={size}
+              color={typeof color === "string" ? color : COLORS.textMuted}
+            />
           ),
         }}
       />

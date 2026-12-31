@@ -10,12 +10,23 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
+  TurboModuleRegistry,
   View,
 } from "react-native";
+import Constants, { ExecutionEnvironment } from "expo-constants";
+import * as Linking from "expo-linking";
+import * as WebBrowser from "expo-web-browser";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "../src/context/AuthContext";
 import { ApiError, getApiBaseUrl, getEnvApiUrl, setApiBaseUrlOverride } from "../src/services/api";
 import { COLORS, RADIUS } from "../src/constants/theme";
+
+WebBrowser.maybeCompleteAuthSession();
+
+const DEFAULT_GOOGLE_WEB_CLIENT_ID =
+  "1028946700644-f8ktn81rrvpthcnbefskcboh1t5r56fi.apps.googleusercontent.com";
+const DEFAULT_GOOGLE_REDIRECT_URI =
+  "https://ictu-marketplace-datn-web.vercel.app/mobile-auth-callback.html";
 
 interface GoogleSignInModule {
   GoogleSignin: {
@@ -36,9 +47,24 @@ interface GoogleSignInModule {
   };
 }
 
+function isExpoGoRuntime(): boolean {
+  const appOwnership = (Constants as { appOwnership?: string | null }).appOwnership;
+  return (
+    Constants.executionEnvironment === ExecutionEnvironment.StoreClient ||
+    appOwnership === "expo"
+  );
+}
+
 function loadGoogleSignInModule(): GoogleSignInModule | null {
+  // Never require native module inside Expo Go or when RNGoogleSignin TurboModule is absent
+  if (isExpoGoRuntime()) {
+    return null;
+  }
   try {
-    // Dynamic require prevents Expo Go from crashing when native module is absent
+    const nativeMod = TurboModuleRegistry.get("RNGoogleSignin");
+    if (!nativeMod) {
+      return null;
+    }
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const mod = require("@react-native-google-signin/google-signin") as GoogleSignInModule;
     if (!mod || !mod.GoogleSignin || typeof mod.GoogleSignin.signIn !== "function") {
@@ -48,6 +74,61 @@ function loadGoogleSignInModule(): GoogleSignInModule | null {
   } catch {
     return null;
   }
+}
+
+function generateRandomNonce(length = 24): string {
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  let out = "";
+  for (let i = 0; i < length; i++) {
+    out += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return out;
+}
+
+function encodeBase64Url(input: string): string {
+  const table = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+  const utf8 = unescape(encodeURIComponent(input));
+  let output = "";
+  for (let i = 0; i < utf8.length; i += 3) {
+    const b0 = utf8.charCodeAt(i);
+    const hasB1 = i + 1 < utf8.length;
+    const hasB2 = i + 2 < utf8.length;
+    const b1 = hasB1 ? utf8.charCodeAt(i + 1) : 0;
+    const b2 = hasB2 ? utf8.charCodeAt(i + 2) : 0;
+
+    output += table[b0 >> 2];
+    output += table[((b0 & 3) << 4) | (b1 >> 4)];
+    if (hasB1) output += table[((b1 & 15) << 2) | (b2 >> 6)];
+    if (hasB2) output += table[b2 & 63];
+  }
+  return output;
+}
+
+function parseCallbackParams(url: string): Record<string, string> {
+  const result: Record<string, string> = {};
+  const hashIndex = url.indexOf("#");
+  const queryIndex = url.indexOf("?");
+
+  const extract = (raw: string) => {
+    if (!raw) return;
+    const pairs = raw.split("&");
+    for (const pair of pairs) {
+      if (!pair) continue;
+      const eq = pair.indexOf("=");
+      const k = eq >= 0 ? decodeURIComponent(pair.slice(0, eq)) : decodeURIComponent(pair);
+      const v = eq >= 0 ? decodeURIComponent(pair.slice(eq + 1).replace(/\+/g, " ")) : "";
+      if (k) result[k] = v;
+    }
+  };
+
+  if (queryIndex >= 0) {
+    const queryEnd = hashIndex >= 0 && hashIndex > queryIndex ? hashIndex : url.length;
+    extract(url.slice(queryIndex + 1, queryEnd));
+  }
+  if (hashIndex >= 0) {
+    extract(url.slice(hashIndex + 1));
+  }
+  return result;
 }
 
 export default function LoginScreen() {
@@ -69,7 +150,9 @@ export default function LoginScreen() {
       setApiUrlInput(current);
     })();
 
-    const webClientId = (process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || "").trim();
+    const webClientId = (
+      process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || DEFAULT_GOOGLE_WEB_CLIENT_ID
+    ).trim();
     const googleMod = loadGoogleSignInModule();
     if (googleMod && webClientId) {
       try {
@@ -78,7 +161,7 @@ export default function LoginScreen() {
           offlineAccess: false,
         });
       } catch {
-        // Ignore configure error in unsupported runtimes such as Expo Go
+        // Ignore configure error in unsupported runtimes
       }
     }
   }, []);
@@ -99,28 +182,78 @@ export default function LoginScreen() {
     }
   }
 
-  async function handleGoogleLogin() {
-    const googleMod = loadGoogleSignInModule();
-    if (!googleMod) {
+  async function handleWebBrowserGoogleLogin(webClientId: string) {
+    const redirectUri = (
+      process.env.EXPO_PUBLIC_GOOGLE_REDIRECT_URI || DEFAULT_GOOGLE_REDIRECT_URI
+    ).trim();
+    const returnUrl = Linking.createURL("auth-callback");
+    const nonce = generateRandomNonce(24);
+    const state = encodeBase64Url(JSON.stringify({ r: returnUrl, n: nonce }));
+
+    const queryParts = [
+      `client_id=${encodeURIComponent(webClientId)}`,
+      `redirect_uri=${encodeURIComponent(redirectUri)}`,
+      `response_type=${encodeURIComponent("id_token token")}`,
+      `scope=${encodeURIComponent("openid email profile")}`,
+      `prompt=${encodeURIComponent("select_account")}`,
+      `nonce=${encodeURIComponent(nonce)}`,
+      `state=${encodeURIComponent(state)}`,
+    ];
+    const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?${queryParts.join("&")}`;
+
+    const result = await WebBrowser.openAuthSessionAsync(authUrl, returnUrl);
+    if (result.type !== "success" || !result.url) {
+      return;
+    }
+
+    const params = parseCallbackParams(result.url);
+    if (params.error) {
+      if (params.error === "access_denied") {
+        return;
+      }
       Alert.alert(
-        "Không hỗ trợ trên Expo Go",
-        "Đăng nhập Google chỉ hoạt động trên bản cài đặt APK."
+        "Đăng nhập Google thất bại",
+        params.error_description || `Google trả về lỗi: ${params.error}`
       );
       return;
     }
 
-    const webClientId = (process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || "").trim();
-    if (!webClientId) {
+    if (params.nonce && params.nonce !== nonce) {
       Alert.alert(
-        "Thiếu cấu hình Google OAuth",
-        "Chưa thiết lập EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID trong môi trường build."
+        "Đăng nhập Google thất bại",
+        "Mã xác thực phiên (nonce) không khớp. Vui lòng thử lại."
       );
       return;
     }
+
+    const idToken = params.id_token || "";
+    const accessToken = params.access_token || "";
+    if (!idToken && !accessToken) {
+      Alert.alert(
+        "Đăng nhập Google thất bại",
+        "Không nhận được mã xác thực từ Google. Vui lòng thử lại."
+      );
+      return;
+    }
+
+    await loginWithGoogle(idToken ? { credential: idToken } : { access_token: accessToken });
+  }
+
+  async function handleGoogleLogin() {
+    const webClientId = (
+      process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || DEFAULT_GOOGLE_WEB_CLIENT_ID
+    ).trim();
+    const googleMod = loadGoogleSignInModule();
 
     setGoogleLoading(true);
     try {
-      const { GoogleSignin, statusCodes } = googleMod;
+      // Fallback to in-app OAuth browser flow when running in Expo Go
+      if (!googleMod) {
+        await handleWebBrowserGoogleLogin(webClientId);
+        return;
+      }
+
+      const { GoogleSignin } = googleMod;
       GoogleSignin.configure({
         webClientId,
         offlineAccess: false,
@@ -161,7 +294,7 @@ export default function LoginScreen() {
       const errorObj = err as { code?: string | number; message?: string };
       const codeStr = errorObj?.code !== undefined ? String(errorObj.code) : "";
       const rawMessage = errorObj?.message || "";
-      const codes = googleMod.statusCodes;
+      const codes = googleMod?.statusCodes;
 
       if (
         (codes?.SIGN_IN_CANCELLED && codeStr === String(codes.SIGN_IN_CANCELLED)) ||
@@ -199,18 +332,6 @@ export default function LoginScreen() {
         Alert.alert(
           "Lỗi cấu hình Google Sign-In (Mã 10)",
           "DEVELOPER_ERROR: Vui lòng kiểm tra lại mã SHA-1 của EAS Keystore và Google Client ID trong Google Cloud Console."
-        );
-        return;
-      }
-
-      if (
-        rawMessage.includes("RNGoogleSignin") ||
-        rawMessage.includes("TurboModuleRegistry") ||
-        rawMessage.includes("native module")
-      ) {
-        Alert.alert(
-          "Không hỗ trợ trên Expo Go",
-          "Đăng nhập Google chỉ hoạt động trên bản cài đặt APK."
         );
         return;
       }
