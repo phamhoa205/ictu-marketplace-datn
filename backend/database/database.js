@@ -181,12 +181,11 @@ db.allAsync = function allAsync(sql, params = []) {
     });
 };
 
-const { migrateMarketplace } = require("./migrate-marketplace");
-
 // ========================================================
 // Core 5 Tables (NCKH compatible) + 6 Marketplace Tables
 // ========================================================
 async function initTablesAndSeed(database) {
+    const { migrateMarketplace } = require("./migrate-marketplace");
     if (!database.isTurso) {
         await database.runAsync("PRAGMA foreign_keys = ON").catch(() => {});
         await database.runAsync("PRAGMA busy_timeout = 5000").catch(() => {});

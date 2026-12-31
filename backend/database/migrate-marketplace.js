@@ -132,6 +132,8 @@ async function migrateMarketplace(database) {
     return { migratedTables: 6, statementsExecuted: statements.length };
 }
 
+module.exports = { migrateMarketplace };
+
 if (require.main === module) {
     const db = require("./database");
     db.ready
@@ -146,5 +148,3 @@ if (require.main === module) {
             process.exit(1);
         });
 }
-
-module.exports = { migrateMarketplace };

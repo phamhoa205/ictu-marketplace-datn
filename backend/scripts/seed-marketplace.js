@@ -368,7 +368,8 @@ async function seed() {
         "event_checkins"
     ];
 
-    console.log("\n=== SEED COMPLETE (datn-local.db) ===");
+    const targetLabel = db.isTurso ? "Turso Cloud" : path.basename(db.dbPath || "datn-local.db");
+    console.log(`\n=== SEED COMPLETE (${targetLabel}) ===`);
     for (const t of tables) {
         const r = await db.getAsync(`SELECT COUNT(*) AS total FROM ${t}`);
         console.log(`  ${t.padEnd(22)}: ${r.total}`);

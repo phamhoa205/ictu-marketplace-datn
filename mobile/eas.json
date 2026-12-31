@@ -15,12 +15,20 @@
       "distribution": "internal",
       "android": {
         "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://ictu-marketplace-datn.onrender.com/api",
+        "EXPO_PUBLIC_IBN_EXPLORER_URL": "https://explorer.ibn.ictu.edu.vn"
       }
     },
     "production": {
       "autoIncrement": true,
       "android": {
         "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://ictu-marketplace-datn.onrender.com/api",
+        "EXPO_PUBLIC_IBN_EXPLORER_URL": "https://explorer.ibn.ictu.edu.vn"
       }
     }
   },
