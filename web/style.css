@@ -3120,3 +3120,246 @@ body.modal-open {
         width: 100%;
     }
 }
+
+
+/* ==========================================================================
+   ICTU MARKETPLACE - WHITE + SOFT OCEAN BLUE THEME & SIDEBAR URL FIX
+   ========================================================================== */
+:root {
+    --primary: #0284C7;
+    --primary-hover: #0369A1;
+    --primary-light: #E0F2FE;
+    --primary-glow: rgba(2, 132, 199, 0.18);
+
+    --bg-main: #F0F9FF;
+    --bg-surface: #FFFFFF;
+    --bg-alt: #F0F9FF;
+
+    --sidebar-bg: #EBF5FF;
+    --sidebar-border: #BAE6FD;
+    --sidebar-hover: #E0F2FE;
+    --sidebar-active: #DBEAFE;
+    --sidebar-text: #334155;
+    --sidebar-text-active: #0369A1;
+
+    --text-primary: #0F172A;
+    --text-secondary: #334155;
+    --text-muted: #64748B;
+
+    --border: #BAE6FD;
+    --border-focus: #0284C7;
+}
+
+html,
+body,
+.admin-body,
+.admin-layout,
+.admin-main {
+    background-color: #F0F9FF !important;
+    color: #0F172A;
+}
+
+/* Soft Ocean Blue Sidebar with Strict Overflow Protection */
+.admin-sidebar {
+    background: linear-gradient(180deg, #F0F9FF 0%, #E0F2FE 100%) !important;
+    border-right: 1px solid #BAE6FD !important;
+    overflow-x: hidden !important;
+    box-sizing: border-box;
+}
+
+.sidebar-brand-box {
+    background: transparent !important;
+    border-bottom: 1px solid #BAE6FD !important;
+}
+
+.sidebar-logo {
+    background: #FFFFFF;
+    border: 1px solid #BAE6FD;
+}
+
+.sidebar-group-title {
+    color: #0369A1 !important;
+    opacity: 0.78;
+}
+
+.sidebar-nav-item {
+    color: #334155 !important;
+    border-left: 3px solid transparent;
+}
+
+.sidebar-nav-item:hover {
+    background: #E0F2FE !important;
+    color: #0C4A6E !important;
+}
+
+.sidebar-nav-item.active {
+    background: #DBEAFE !important;
+    color: #0369A1 !important;
+    border-left: 3px solid #0284C7;
+    font-weight: 700;
+}
+
+/* Bulletproof Sidebar Footer & Server URL Ellipsis (Desktop & Mobile Drawer) */
+.sidebar-footer {
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    box-sizing: border-box;
+    border-top: 1px solid #BAE6FD !important;
+    background: rgba(255, 255, 255, 0.72) !important;
+}
+
+.sidebar-external-link,
+.sidebar-server-btn {
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    box-sizing: border-box;
+    background: #FFFFFF !important;
+    border: 1px solid #BAE6FD !important;
+    color: #334155 !important;
+}
+
+.sidebar-external-link:hover,
+.sidebar-server-btn:hover {
+    background: #E0F2FE !important;
+    border-color: #7DD3FC !important;
+    color: #0369A1 !important;
+}
+
+.sidebar-server-btn > span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.sidebar-server-btn code,
+#displayApiBase {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #0369A1 !important;
+}
+
+/* Crisp White Topbar with Ocean Blue Accent Strip */
+.admin-topbar {
+    background: #FFFFFF !important;
+    border-top: 3px solid #0284C7;
+    border-bottom: 1px solid #BAE6FD !important;
+}
+
+.user-avatar-circle {
+    background: #E0F2FE !important;
+    color: #0369A1 !important;
+    border-color: #7DD3FC !important;
+}
+
+.btn-topbar-action:hover {
+    background: #E0F2FE;
+    border-color: #7DD3FC;
+    color: #0369A1;
+}
+
+/* Elevated White Cards, Panels & Modals on #F0F9FF Background */
+.card,
+.panel,
+.metric-card {
+    background: #FFFFFF !important;
+    border: 1px solid #BAE6FD !important;
+    box-shadow: 0 2px 10px rgba(2, 132, 199, 0.06) !important;
+}
+
+.metric-title {
+    color: #0C4A6E !important;
+}
+
+.card-header,
+.panel-header {
+    border-bottom-color: #E0F2FE !important;
+}
+
+.modal-card {
+    border: 1px solid #BAE6FD !important;
+    box-shadow: 0 18px 42px rgba(2, 132, 199, 0.16) !important;
+}
+
+.modal-footer {
+    background: #F0F9FF !important;
+    border-top-color: #BAE6FD !important;
+}
+
+/* Ocean Blue Table Headers & Hover */
+.table thead th,
+.data-table thead th {
+    background: #E0F2FE !important;
+    color: #0C4A6E !important;
+    border-bottom: 1px solid #BAE6FD !important;
+}
+
+.table tbody tr:hover,
+.data-table tbody tr:hover {
+    background: #F0F9FF !important;
+}
+
+/* Ocean Blue Primary Buttons & Focus Rings */
+.btn-primary {
+    background: #0284C7 !important;
+    color: #FFFFFF !important;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: #0369A1 !important;
+}
+
+.form-control:focus,
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: #0284C7 !important;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18) !important;
+    outline: none;
+}
+
+/* Login Page - Soft Ocean Blue Gradient */
+body.login-page {
+    background: linear-gradient(135deg, #E0F2FE 0%, #F8FAFC 55%, #DBEAFE 100%) !important;
+}
+
+body.login-page .login-card {
+    background: #FFFFFF !important;
+    border: 1px solid #BAE6FD !important;
+    box-shadow: 0 10px 30px rgba(2, 132, 199, 0.1) !important;
+}
+
+body.login-page .ictu-system-pill {
+    background: #E0F2FE !important;
+    color: #0369A1 !important;
+    border: 1px solid #BAE6FD;
+}
+
+body.login-page .login-footer-api {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+body.login-page .login-footer-api > span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+}

@@ -550,6 +550,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const el = document.getElementById("displayApiBase");
     if (el) {
         el.textContent = API_BASE;
+        el.title = API_BASE;
+        if (el.parentElement) el.parentElement.title = API_BASE;
     }
 
     document.addEventListener("keydown", (e) => {
