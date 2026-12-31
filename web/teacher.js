@@ -93,9 +93,13 @@ async function loadStudentsDropdown() {
                     label = st.email || st.name || st.studentId;
                 }
             }
-            options += `<option value="${st.studentId}">${label}</option>`;
+            options += `<option value="${st.studentId}" data-wallet="${st.wallet || ""}">${label}</option>`;
         });
         select.innerHTML = options;
+        if (typeof StudentPicker !== "undefined") {
+            StudentPicker.attach("proposalStudentSelect");
+            StudentPicker.refresh("proposalStudentSelect");
+        }
 
     } catch (err) {
         console.error("Load students dropdown error:", err);
@@ -215,6 +219,9 @@ async function handleProposalSubmit(event) {
         reasonInput.value = "";
         select.value = "";
         handleStudentSelectChange();
+        if (typeof StudentPicker !== "undefined") {
+            StudentPicker.sync("proposalStudentSelect");
+        }
         if (typeof clearEvidenceFile === "function") {
             clearEvidenceFile("proposal");
         }

@@ -230,6 +230,10 @@ async function loadStudents(search = "") {
                     </option>
                 `;
             });
+            if (typeof StudentPicker !== "undefined") {
+                StudentPicker.attach("issueStudentSelect");
+                StudentPicker.refresh("issueStudentSelect");
+            }
         }
 
         // Render Student Management Table
@@ -293,6 +297,9 @@ function quickRewardStudent(studentId) {
     const select = document.getElementById("issueStudentSelect");
     if (select) {
         select.value = studentId;
+        if (typeof StudentPicker !== "undefined") {
+            StudentPicker.sync("issueStudentSelect");
+        }
         onStudentSelectChange();
     }
 }
@@ -557,6 +564,9 @@ async function handleIssueReward(event) {
 function resetIssueForm() {
     const form = document.getElementById("issueRewardForm");
     if (form) form.reset();
+    if (typeof StudentPicker !== "undefined") {
+        StudentPicker.sync("issueStudentSelect");
+    }
     const previewBox = document.getElementById("studentWalletPreview");
     if (previewBox) previewBox.style.display = "none";
     if (typeof clearEvidenceFile === "function") {
